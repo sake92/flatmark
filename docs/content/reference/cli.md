@@ -19,7 +19,7 @@ The default command is `build`.
 |---|---|
 | `init` | Create a minimal site (`_config.yaml`, `content/index.md`, `.gitignore`) in the `--input` folder. The folder must be new or empty; a `.git` folder is allowed. |
 | `build` | Generate the site and exit. |
-| `serve` | Generate the site, serve `_site/`, watch source files, and reload connected browsers after changes. |
+| `serve` | Generate the site, serve `_site/`, watch source files, and reload connected browsers after changes. Served pages show a small "development server" badge in the bottom-left corner (click it to hide it for the browser tab session). |
 | `version` | Print the version and exit. |
 
 Unknown commands exit with status 1.
@@ -60,3 +60,9 @@ If the browser cannot be opened, `serve` logs a message and keeps running.
 
 `init` exits with status 1 when the target folder is not empty. `build` exits with status 1 when generation fails. `serve` remains active until interrupted and stops its HTTP and
 server-side-rendering servers during shutdown.
+
+## Development server label
+
+Pages served by `serve` include a live-reload script and a small "development server" badge, so a local preview is not
+mistaken for the production site. Both are injected into the HTTP response only: files in `_site/` are never modified,
+and `build` output never contains them. Clicking the badge hides it until the browser tab is closed.

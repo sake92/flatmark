@@ -118,6 +118,11 @@ object swebserver extends ScalaModule {
     ivy"com.lihaoyi::os-lib-watch:0.11.10",
     ivy"org.slf4j:slf4j-api:2.0.20"
   )
+  object test extends ScalaTests with TestModule.Munit {
+    def ivyDeps = Agg(
+      ivy"org.scalameta::munit::1.3.6"
+    )
+  }
 }
 
 object ssr extends ScalaModule {
