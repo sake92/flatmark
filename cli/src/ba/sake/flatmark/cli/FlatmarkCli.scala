@@ -9,7 +9,6 @@ import ba.sake.flatmark.generation.FlatmarkGenerator
 import ba.sake.flatmark.ssr.WebDriverHolder
 import ba.sake.sharaf.*
 import ba.sake.sharaf.undertow.*
-import ba.sake.sharaf.utils.NetworkUtils
 import ba.sake.swebserver.SwebserverFileHandler
 import ba.sake.swebserver.SwebserverWebSocketConnectionCallback
 
@@ -24,9 +23,8 @@ class FlatmarkCli(siteRootFolder: os.Path, host: String, port: Int, useCache: Bo
     logger.info("Flatmark build started")
     val startAtMillis = System.currentTimeMillis()
     val webDriverHolder = WebDriverHolder()
-    val ssrServerPort = NetworkUtils.getFreePort()
-    val ssrServerUrl = s"http://localhost:${ssrServerPort}"
-    val flatmarkSsrServer = startFlatmarkSsrServer(ssrServerPort)
+    val flatmarkSsrServer = startFlatmarkSsrServer()
+    val ssrServerUrl = s"http://localhost:${flatmarkSsrServer.port}"
     val generator = FlatmarkGenerator(ssrServerUrl, webDriverHolder, updateTheme)
     val success =
       try generator.generate(siteRootFolder, useCache)
@@ -46,9 +44,8 @@ class FlatmarkCli(siteRootFolder: os.Path, host: String, port: Int, useCache: Bo
     logger.info("Flatmark serve started")
     // we reuse the servers, but NOT the webdriver, because it can accidentally keep the browser open
     val flatmarkServer = startFlatmarkServer()
-    val ssrServerPort = NetworkUtils.getFreePort()
-    val ssrServerUrl = s"http://localhost:${ssrServerPort}"
-    val flatmarkSsrServer = startFlatmarkSsrServer(ssrServerPort)
+    val flatmarkSsrServer = startFlatmarkSsrServer()
+    val ssrServerUrl = s"http://localhost:${flatmarkSsrServer.port}"
 
     // initial generation
     locally {
@@ -117,11 +114,11 @@ class FlatmarkCli(siteRootFolder: os.Path, host: String, port: Int, useCache: Bo
     server
   }
 
-  private def startFlatmarkSsrServer(port: Int): UndertowSharafServer = {
+  private def startFlatmarkSsrServer(): UndertowSharafServer = {
     logger.debug("Flatmark SSR server starting...")
-    val server = UndertowSharafServer("localhost", port, ba.sake.flatmark.ssr.routes)
+    val server = UndertowSharafServer(ba.sake.flatmark.ssr.routes, "localhost")
     server.start()
-    logger.debug(s"Flatmark SSR server started at http://localhost:${port}")
+    logger.debug(s"Flatmark SSR server started at http://localhost:${server.port}")
     server
   }
 }

@@ -3,7 +3,7 @@
 ## Build & Test
 
 - **Build tool:** Mill `0.12.14` (use `./mill`, not `mill`)
-- **Scala:** `3.7.0`
+- **Scala:** `3.10.1`
 - **Formatter:** scalafmt `3.7.15`, Scala 3 dialect, 120 cols
   - Run: `./mill -i mill.scalalib.scalafmt.ScalafmtModule/reformatAll __`
   - Verify: `./mill -i mill.scalalib.scalafmt.ScalafmtModule/checkFormatAll __`
