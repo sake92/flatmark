@@ -65,6 +65,12 @@ available as `site.data.authors`. Nested YAML mappings and sequences retain thei
 | `url` | string | Generated URL, including `base_url` when configured. |
 | `theme_props` | mapping | Theme-specific front-matter values. |
 | `toc` | list | Heading hierarchy. Populated when the layout is rendered. |
+| `draft` | boolean | Whether the front matter sets `draft: true`. |
+| `unpublished` | boolean | Whether the page is a draft or scheduled for a future `publish_date`. Only `true` under `flatmark serve`, since `build` omits these pages. |
+| `unpublished_reason` | string or null | `draft`, `scheduled`, or null for published pages. |
+
+See [drafts and scheduled pages](/reference/configuration.html#drafts-and-scheduled-pages) for the publishing rule.
+These fields are also available on page objects in `paginator.items` and `site.categories` items.
 
 ### `page.toc` items
 

@@ -113,7 +113,8 @@ case class PageContext(
     rootRelPath: os.RelPath,
     url: String,
     themeProps: Map[String, Any],
-    toc: Seq[TocItemContext]
+    toc: Seq[TocItemContext],
+    publicationStatus: PublicationStatus = PublicationStatus.Published
     // TODO summary: String = "", // Optional summary field
 ) {
   def toJavaContext: ju.Map[String, Object] =
@@ -127,7 +128,10 @@ case class PageContext(
       "rootRelPath" -> rootRelPath.toString,
       "url" -> url,
       "theme_props" -> themeProps.asJava,
-      "toc" -> toc.map(_.toJavaContext).asJava
+      "toc" -> toc.map(_.toJavaContext).asJava,
+      "draft" -> Boolean.box(publicationStatus == PublicationStatus.Draft),
+      "unpublished" -> Boolean.box(!publicationStatus.isPublished),
+      "unpublished_reason" -> publicationStatus.unpublishedReason.orNull
     ).asJava
 
   override def toString: String =

@@ -9,9 +9,21 @@ import ba.sake.tupson.{JsonRW, toJson}
 import org.slf4j.LoggerFactory
 
 import java.net.URLClassLoader
+import java.time.Clock
 import scala.util.control.NonFatal
 
-final class FlatmarkGenerator(ssrServerUrl: String, webDriverHolder: WebDriverHolder, updateTheme: Boolean) {
+/** @param mode
+  *   `Build` leaves unpublished pages out, `Preview` (used by `serve`) renders and marks them.
+  * @param clock
+  *   source of "now" for deciding whether a `publish_date` is in the future
+  */
+final class FlatmarkGenerator(
+    ssrServerUrl: String,
+    webDriverHolder: WebDriverHolder,
+    updateTheme: Boolean,
+    mode: GenerationMode,
+    clock: Clock = Clock.systemUTC()
+) {
   private val logger = LoggerFactory.getLogger(getClass.getName)
 
   def generate(siteRootFolder: os.Path, useCache: Boolean): Boolean =
@@ -32,7 +44,8 @@ final class FlatmarkGenerator(ssrServerUrl: String, webDriverHolder: WebDriverHo
 
     val siteConfig = SiteConfigLoader.load(siteRootFolder)
     val sources = SiteSourceLoader.load(siteRootFolder)
-    val plan = SitePlanner.plan(sources, siteConfig)
+    val plan = SitePlanner.plan(sources, siteConfig, mode, clock.instant())
+    logUnpublished(sources.contentFolder, plan)
 
     val cacheFolder = siteRootFolder / ".flatmark-cache"
     val themeFolder = Option.when(siteConfig.theme.enabled)(
@@ -74,6 +87,7 @@ final class FlatmarkGenerator(ssrServerUrl: String, webDriverHolder: WebDriverHo
           renderer.render(
             file,
             plan.pageConfig(file),
+            plan.publicationStatus(file),
             route.language,
             plan.languageRoutes(file),
             paginateItems = None,
@@ -88,6 +102,7 @@ final class FlatmarkGenerator(ssrServerUrl: String, webDriverHolder: WebDriverHo
           renderer.render(
             file,
             plan.pageConfig(file),
+            plan.publicationStatus(file),
             route.language,
             plan.languageRoutes(file),
             paginateItems = Some(plan.itemsForIndex(file, contentByLanguageAndCategory)),
@@ -110,5 +125,22 @@ final class FlatmarkGenerator(ssrServerUrl: String, webDriverHolder: WebDriverHo
         }
       }
     finally templateClassLoader.close()
+  }
+
+  private def logUnpublished(contentFolder: os.Path, plan: SitePlan): Unit = {
+    def describe(files: Seq[os.Path]): String =
+      files
+        .map { file =>
+          s"  - ${file.relativeTo(contentFolder)} (${plan.publicationStatus(file).unpublishedReason.getOrElse("")})"
+        }
+        .mkString("\n")
+    if plan.excludedFiles.nonEmpty then
+      logger.info(s"Skipping ${plan.excludedFiles.size} unpublished page(s):\n${describe(plan.excludedFiles)}")
+    val included = plan.includedUnpublishedFiles
+    if included.nonEmpty then
+      logger.warn(
+        s"Preview includes ${included.size} unpublished page(s), they will NOT be part of `flatmark build`:\n" +
+          describe(included)
+      )
   }
 }

@@ -94,7 +94,8 @@ Page configuration is YAML front matter at the beginning of a Markdown or HTML c
 | `layout` | string or null | `index.html` for index pages; `page.html` otherwise | Layout template name. |
 | `title` | string | `Untitled` | Page title. |
 | `description` | string | empty | Page description. |
-| `publish_date` | local date-time or null | null | Date and time interpreted in the site time zone. |
+| `publish_date` | local date-time or null | null | Date and time (`yyyy-MM-dd HH:mm`) interpreted in the site time zone. A future date makes the page scheduled. |
+| `draft` | boolean | `false` | Marks the page as a draft. |
 | `ext` | string or null | `html` | Generated filename extension. Must be one path segment. |
 | `pagination` | object | see below | Pagination behavior for index pages. |
 | `theme_props` | string mapping | empty | Theme-specific values exposed as `page.theme_props`. |
@@ -116,6 +117,32 @@ theme_props:
   show_author: "true"
 ---
 ```
+
+### Drafts and scheduled pages
+
+A page is **unpublished** when either:
+
+- its front matter has `draft: true` (reason `draft`), or
+- its `publish_date`, interpreted in the site `timezone`, is later than the moment generation starts (reason
+  `scheduled`).
+
+`draft: true` takes precedence when both apply. Pages without a `publish_date` are never scheduled.
+
+| Command | Unpublished pages |
+|---|---|
+| `flatmark build` | Left out entirely: no output file, not in category items or index pagination, not in `search/entries.json`. |
+| `flatmark serve` | Rendered and listed like other pages, with a warning banner injected at the top of each HTML page. The log lists them. |
+
+The banner is added by Flatmark, independent of the theme, as a `div` with the class `flatmark-unpublished-banner`
+and a `data-reason` attribute. It is only added to pages with the `html` extension. Templates can use `page.unpublished`
+and `page.unpublished_reason` to mark these pages themselves; see the [template context](/reference/template-context.html).
+
+A scheduled page is published by the first `flatmark build` that runs after its `publish_date`; Flatmark does not
+rebuild the site on its own. `flatmark serve` writes to the same `_site/` folder as `build`, so run `flatmark build`
+before deploying `_site/`.
+
+If an `index.md` or `index.html` is unpublished, `build` also omits it, so its category is not present in the template
+context.
 
 ### Pagination
 

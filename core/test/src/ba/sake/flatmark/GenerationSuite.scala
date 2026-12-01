@@ -1,6 +1,6 @@
 package ba.sake.flatmark
 
-import ba.sake.flatmark.generation.FlatmarkGenerator
+import ba.sake.flatmark.generation.{FlatmarkGenerator, GenerationMode}
 import ba.sake.flatmark.ssr.WebDriverHolder
 
 import java.util.Locale
@@ -149,7 +149,9 @@ class GenerationSuite extends munit.FunSuite {
 
   private def generate(siteRoot: os.Path): Boolean = {
     val webDriverHolder = WebDriverHolder()
-    try FlatmarkGenerator("", webDriverHolder, updateTheme = false).generate(siteRoot, useCache = false)
+    try
+      FlatmarkGenerator("", webDriverHolder, updateTheme = false, GenerationMode.Build)
+        .generate(siteRoot, useCache = false)
     finally webDriverHolder.quit()
   }
 }

@@ -12,6 +12,7 @@ private[generation] final class TemplateContextFactory(siteConfig: SiteConfig, d
       languageRoutes: Seq[(Locale, String)],
       language: Locale,
       pageConfig: PageConfig,
+      publicationStatus: PublicationStatus,
       defaultLayout: String,
       rootRelPath: Int => os.RelPath,
       getUrl: Int => String,
@@ -53,7 +54,8 @@ private[generation] final class TemplateContextFactory(siteConfig: SiteConfig, d
         rootRelPath(currentPage),
         getUrl(currentPage),
         pageConfig.theme_props,
-        toc = Seq.empty
+        toc = Seq.empty,
+        publicationStatus
       ),
       items.map(pageItems =>
         PaginatorContext(

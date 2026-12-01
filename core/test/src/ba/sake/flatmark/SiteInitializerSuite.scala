@@ -1,6 +1,6 @@
 package ba.sake.flatmark
 
-import ba.sake.flatmark.generation.FlatmarkGenerator
+import ba.sake.flatmark.generation.{FlatmarkGenerator, GenerationMode}
 import ba.sake.flatmark.ssr.WebDriverHolder
 
 class SiteInitializerSuite extends munit.FunSuite {
@@ -48,7 +48,9 @@ class SiteInitializerSuite extends munit.FunSuite {
 
     val webDriverHolder = WebDriverHolder()
     val success =
-      try FlatmarkGenerator("", webDriverHolder, updateTheme = false).generate(siteRoot, useCache = false)
+      try
+        FlatmarkGenerator("", webDriverHolder, updateTheme = false, GenerationMode.Build)
+          .generate(siteRoot, useCache = false)
       finally webDriverHolder.quit()
 
     assert(success)

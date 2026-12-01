@@ -18,8 +18,8 @@ The default command is `build`.
 | Command | Description |
 |---|---|
 | `init` | Create a minimal site (`_config.yaml`, `content/index.md`, `.gitignore`) in the `--input` folder. The folder must be new or empty; a `.git` folder is allowed. |
-| `build` | Generate the site and exit. |
-| `serve` | Generate the site, serve `_site/`, watch source files, and reload connected browsers after changes. Served pages show a small "development server" badge in the bottom-left corner (click it to hide it for the browser tab session). |
+| `build` | Generate the site and exit. Drafts and pages with a future `publish_date` are omitted. |
+| `serve` | Generate the site, serve `_site/`, watch source files, and reload connected browsers after changes. Served pages show a small "development server" badge in the bottom-left corner (click it to hide it for the browser tab session). Drafts and scheduled pages are included and marked with a banner. |
 | `version` | Print the version and exit. |
 
 Unknown commands exit with status 1.

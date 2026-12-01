@@ -1,6 +1,6 @@
 package ba.sake.flatmark
 
-import java.time.LocalDateTime
+import java.time.{Instant, LocalDateTime}
 import java.util.{Locale, TimeZone}
 import scala.collection.immutable.ListMap
 import org.virtuslab.yaml.*
@@ -57,10 +57,31 @@ case class PageConfig(
     title: String = "Untitled",
     description: String = "",
     publish_date: Option[LocalDateTime] = None,
+    draft: Boolean = false,
     ext: Option[String] = None,
     pagination: PaginationConfig = PaginationConfig(),
     theme_props: Map[String, String] = Map.empty
 ) derives YamlCodec
+
+/** Whether a page is published, and if not, why.
+  *
+  * A page is unpublished when its front matter has `draft: true` (reason "draft"), or when its `publish_date`,
+  * interpreted in the site time zone, is later than the generation time (reason "scheduled"). Draft takes precedence.
+  */
+enum PublicationStatus(val unpublishedReason: Option[String]) {
+  case Published extends PublicationStatus(None)
+  case Draft extends PublicationStatus(Some("draft"))
+  case Scheduled extends PublicationStatus(Some("scheduled"))
+
+  def isPublished: Boolean = this == Published
+}
+
+object PublicationStatus {
+  def of(pageConfig: PageConfig, timezone: TimeZone, now: Instant): PublicationStatus =
+    if pageConfig.draft then Draft
+    else if pageConfig.publish_date.exists(_.atZone(timezone.toZoneId).toInstant.isAfter(now)) then Scheduled
+    else Published
+}
 
 case class PaginationConfig(
     enabled: Boolean = true,

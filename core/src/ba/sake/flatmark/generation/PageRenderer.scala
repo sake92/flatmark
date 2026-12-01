@@ -28,6 +28,7 @@ private[generation] final class PageRenderer(
       Seq(siteConfig.lang -> "/search/results.html"),
       siteConfig.lang,
       PageConfig(layout = Some("search-results.html"), title = "Search"),
+      PublicationStatus.Published,
       "search-results.html",
       _ => path,
       _ => s"${siteConfig.base_url.getOrElse("")}/search/results.html",
@@ -42,6 +43,7 @@ private[generation] final class PageRenderer(
   def render(
       file: os.Path,
       pageConfig: PageConfig,
+      publicationStatus: PublicationStatus,
       language: Locale,
       languageRoutes: Seq[(Locale, String)],
       paginateItems: Option[Seq[PageContext]],
@@ -59,6 +61,7 @@ private[generation] final class PageRenderer(
             language,
             languageRoutes,
             pageConfig,
+            publicationStatus,
             defaultLayout = "index.html",
             rootRelPath = page => paginatedPath(relativePath, file.baseName, extension, page),
             items = Some(pageItems),
@@ -74,6 +77,7 @@ private[generation] final class PageRenderer(
             language,
             languageRoutes,
             pageConfig,
+            publicationStatus,
             defaultLayout = "index.html",
             _ => outputPath(relativePath, file.baseName, extension),
             items = Some(items),
@@ -89,6 +93,7 @@ private[generation] final class PageRenderer(
             language,
             languageRoutes,
             pageConfig,
+            publicationStatus,
             defaultLayout = "page.html",
             _ => outputPath(relativePath, file.baseName, extension),
             items = None,
@@ -105,6 +110,7 @@ private[generation] final class PageRenderer(
       language: Locale,
       languageRoutes: Seq[(Locale, String)],
       pageConfig: PageConfig,
+      publicationStatus: PublicationStatus,
       defaultLayout: String,
       rootRelPath: Int => os.RelPath,
       items: Option[Seq[PageContext]],
@@ -117,6 +123,7 @@ private[generation] final class PageRenderer(
       languageRoutes,
       language,
       pageConfig,
+      publicationStatus,
       defaultLayout,
       rootRelPath,
       page => s"${baseUrl}/${rootRelPath(page)}",
@@ -160,7 +167,33 @@ private[generation] final class PageRenderer(
       val id = element.attr("id").trim
       if id.nonEmpty then element.append(s"""<a href="#${id}" class="flatmark-anchor" aria-label="Anchor"> 🔗</a>""")
     }
+    if !context.page.publicationStatus.isPublished && context.page.rootRelPath.ext == "html" then
+      addUnpublishedBanner(document, context.page)
     document.toString
+  }
+
+  // Injected by Flatmark itself (not the theme), so unpublished pages are always recognizable in preview.
+  private def addUnpublishedBanner(document: org.jsoup.nodes.Document, page: PageContext): Unit = {
+    val message = page.publicationStatus match {
+      case PublicationStatus.Draft =>
+        "Draft: this page is marked as a draft and will not be included by flatmark build."
+      case PublicationStatus.Scheduled =>
+        val date = page.publishDate.map(_.toLocalDateTime.toString.replace('T', ' ')).getOrElse("")
+        s"Scheduled: this page has a future publish date (${date}) and will not be included by flatmark build until then."
+      case PublicationStatus.Published => ""
+    }
+    document
+      .body()
+      .prependElement("div")
+      .addClass("flatmark-unpublished-banner")
+      .attr("role", "status")
+      .attr("data-reason", page.publicationStatus.unpublishedReason.getOrElse(""))
+      .attr(
+        "style",
+        "position:sticky;top:0;z-index:2147483647;margin:0;padding:0.5em 1em;background:#ffe08a;color:#3d2c00;" +
+          "border-bottom:2px solid #c99700;font:bold 14px/1.4 system-ui,sans-serif;text-align:center;"
+      )
+      .text(message)
   }
 
   private def outputPath(relativePath: os.RelPath, baseName: String, extension: String): os.RelPath =

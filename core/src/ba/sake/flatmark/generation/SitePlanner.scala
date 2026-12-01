@@ -2,7 +2,7 @@ package ba.sake.flatmark.generation
 
 import ba.sake.flatmark.*
 
-import java.time.{LocalDateTime, ZoneOffset, ZonedDateTime}
+import java.time.{Instant, LocalDateTime, ZoneOffset, ZonedDateTime}
 import java.util.Locale
 import scala.collection.immutable.ListMap
 
@@ -17,6 +17,8 @@ private[generation] final class SitePlan private[generation] (
     val contentFiles: Seq[os.Path],
     val indexFiles: Seq[os.Path],
     val pageConfigs: Map[os.Path, PageConfig],
+    val publicationStatuses: Map[os.Path, PublicationStatus],
+    val excludedFiles: Seq[os.Path],
     val usedLanguages: Seq[Locale],
     private val siteConfig: SiteConfig,
     private val translationsLanguageCodes: Set[String],
@@ -24,6 +26,12 @@ private[generation] final class SitePlan private[generation] (
     private val routesByLanguageAndLogicalPath: Map[(String, String), ContentRoute]
 ) {
   def pageConfig(file: os.Path): PageConfig = pageConfigs(file)
+  def publicationStatus(file: os.Path): PublicationStatus = publicationStatuses(file)
+
+  /** Unpublished source files that are part of this plan (only in preview mode). */
+  def includedUnpublishedFiles: Seq[os.Path] =
+    (contentFiles ++ indexFiles).filterNot(publicationStatus(_).isPublished).sorted
+
   def route(file: os.Path): ContentRoute = routesByFile(file)
 
   def languageRoutes(file: os.Path): Seq[(Locale, String)] = {
@@ -97,9 +105,16 @@ private[generation] final class SitePlan private[generation] (
 private[generation] object SitePlanner {
   private val Iso2LanguageCodes = Set(Locale.getISOLanguages*)
 
-  def plan(sources: SiteSources, siteConfig: SiteConfig): SitePlan = {
+  def plan(sources: SiteSources, siteConfig: SiteConfig, mode: GenerationMode, now: Instant): SitePlan = {
+    val publicationStatuses = sources.files.map { file =>
+      file -> PublicationStatus.of(sources.pageConfigs(file), siteConfig.timezone, now)
+    }.toMap
+    val (files, excludedFiles) = mode match {
+      case GenerationMode.Build   => sources.files.partition(publicationStatuses(_).isPublished)
+      case GenerationMode.Preview => (sources.files, Seq.empty)
+    }
     val routes =
-      sources.files.map(file => contentRoute(sources.contentFolder, file, sources.pageConfigs(file), siteConfig.lang))
+      files.map(file => contentRoute(sources.contentFolder, file, sources.pageConfigs(file), siteConfig.lang))
     val duplicateRoutes = routes
       .groupBy(route => route.language.toLanguageTag -> route.logicalPath)
       .values
@@ -110,17 +125,19 @@ private[generation] object SitePlanner {
         s"Multiple content files define the same language and route: ${duplicateRoutes.flatten.map(_.file).mkString(", ")}"
       )
 
-    val translationLanguages = sources.files.iterator
+    val translationLanguages = files.iterator
       .map(_.relativeTo(sources.contentFolder).segments)
       .collect { case segments if segments.length > 1 && Iso2LanguageCodes(segments.head) => segments.head }
       .toSet
     val usedLanguages =
       (siteConfig.lang.toLanguageTag :: translationLanguages.toList).distinct.sorted.map(Locale.forLanguageTag)
-    val (indexFiles, contentFiles) = sources.files.partition(_.baseName == "index")
+    val (indexFiles, contentFiles) = files.partition(_.baseName == "index")
     new SitePlan(
       contentFiles,
       indexFiles,
       sources.pageConfigs,
+      publicationStatuses,
+      excludedFiles,
       usedLanguages,
       siteConfig,
       translationLanguages,

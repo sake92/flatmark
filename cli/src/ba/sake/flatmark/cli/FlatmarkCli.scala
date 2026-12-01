@@ -6,7 +6,7 @@ import io.undertow.Undertow
 import io.undertow.server.handlers.resource.{PathResourceManager, ResourceHandler}
 import io.undertow.Handlers
 import ba.sake.flatmark.SiteInitializer
-import ba.sake.flatmark.generation.FlatmarkGenerator
+import ba.sake.flatmark.generation.{FlatmarkGenerator, GenerationMode}
 import ba.sake.flatmark.ssr.WebDriverHolder
 import ba.sake.sharaf.*
 import ba.sake.sharaf.undertow.*
@@ -48,7 +48,7 @@ class FlatmarkCli(
     val webDriverHolder = WebDriverHolder()
     val flatmarkSsrServer = startFlatmarkSsrServer()
     val ssrServerUrl = s"http://localhost:${flatmarkSsrServer.port}"
-    val generator = FlatmarkGenerator(ssrServerUrl, webDriverHolder, updateTheme)
+    val generator = FlatmarkGenerator(ssrServerUrl, webDriverHolder, updateTheme, GenerationMode.Build)
     val success =
       try generator.generate(siteRootFolder, useCache)
       finally
@@ -73,7 +73,7 @@ class FlatmarkCli(
     // initial generation
     locally {
       val webDriverHolder = WebDriverHolder()
-      val generator = FlatmarkGenerator(ssrServerUrl, webDriverHolder, updateTheme)
+      val generator = FlatmarkGenerator(ssrServerUrl, webDriverHolder, updateTheme, GenerationMode.Preview)
       try generator.generate(siteRootFolder, useCache)
       finally webDriverHolder.quit()
     }
@@ -88,7 +88,7 @@ class FlatmarkCli(
         if relevantFiles.nonEmpty then {
           logger.info(s"Detected changes, regenerating...")
           val webDriverHolder = WebDriverHolder()
-          val generator = FlatmarkGenerator(ssrServerUrl, webDriverHolder, updateTheme)
+          val generator = FlatmarkGenerator(ssrServerUrl, webDriverHolder, updateTheme, GenerationMode.Preview)
           try generator.generate(siteRootFolder, useCache)
           finally webDriverHolder.quit()
         }
