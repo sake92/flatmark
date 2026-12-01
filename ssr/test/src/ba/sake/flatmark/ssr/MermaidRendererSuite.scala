@@ -1,7 +1,6 @@
 package ba.sake.flatmark.ssr
 
 import ba.sake.sharaf.undertow.UndertowSharafServer
-import ba.sake.sharaf.SharafHandler
 
 class MermaidRendererSuite extends munit.FunSuite {
 

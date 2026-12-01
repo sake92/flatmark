@@ -41,5 +41,5 @@ object Main {
     println(s"HTTP server started on http://${host}:${port} ; Watching files in: ${baseFolder}")
   }
 
-  def main(args: Array[String]): Unit = ParserForMethods(this).runOrExit(args)
+  def main(args: Array[String]): Unit = ParserForMethods(this).runOrExit(args.toIndexedSeq)
 }

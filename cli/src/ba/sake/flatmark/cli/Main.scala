@@ -52,7 +52,7 @@ object Main {
     }
   }
 
-  def main(args: Array[String]): Unit = ParserForMethods(this).runOrExit(args)
+  def main(args: Array[String]): Unit = ParserForMethods(this).runOrExit(args.toIndexedSeq)
 
   private def getVersion: String = {
     val clazz = classOf[Main.type]

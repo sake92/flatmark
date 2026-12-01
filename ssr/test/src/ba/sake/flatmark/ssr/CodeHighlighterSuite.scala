@@ -1,7 +1,6 @@
 package ba.sake.flatmark.ssr
 
 import ba.sake.sharaf.undertow.UndertowSharafServer
-import ba.sake.sharaf.SharafHandler
 import org.jsoup.Jsoup
 
 class CodeHighlighterSuite extends munit.FunSuite {
