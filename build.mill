@@ -1,7 +1,7 @@
 package build
 
 import mill._
-import mill.api.JarManifest
+import mill.util.JarManifest
 import mill.scalalib._
 
 object cli extends Module {
@@ -110,13 +110,10 @@ object core extends ScalaModule {
   }*/
 }
 
-// TODO undertow is enough?
 object swebserver extends ScalaModule {
   def scalaVersion = "3.10.1"
   def ivyDeps = Agg(
-    ivy"ba.sake::sharaf-undertow:0.24.0",
-    // https://github.com/wildfly/wildfly-common/issues/74
-    ivy"org.wildfly.common:wildfly-common:1.7.0.Final",
+    ivy"io.undertow:undertow-core:2.4.3.Final",
     ivy"com.lihaoyi::mainargs:0.7.8",
     ivy"com.lihaoyi::os-lib-watch:0.11.10",
     ivy"org.slf4j:slf4j-api:2.0.20"
@@ -127,8 +124,6 @@ object ssr extends ScalaModule {
   def scalaVersion = "3.10.1"
   def ivyDeps = Agg(
     ivy"ba.sake::sharaf-undertow:0.24.0",
-    // https://github.com/wildfly/wildfly-common/issues/74
-    ivy"org.wildfly.common:wildfly-common:1.7.0.Final",
     ivy"org.seleniumhq.selenium:selenium-chrome-driver:4.54.0",
     ivy"org.seleniumhq.selenium:selenium-support:4.54.0",
     ivy"org.slf4j:slf4j-api:2.0.20"
