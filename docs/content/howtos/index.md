@@ -16,6 +16,7 @@ Use these guides when you already have a Flatmark site and need to complete a sp
 set howtos = [
     { "label": "Create an ordered tutorial series", "url": "/howtos/content.html" },
     { "label": "Enable site search", "url": "/howtos/search.html" },
+    { "label": "Use Sass stylesheets", "url": "/howtos/sass.html" },
     { "label": "Troubleshoot templates and tables of contents", "url": "/howtos/gotchas.html" }
 ]
 %}

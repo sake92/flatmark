@@ -16,7 +16,7 @@ description: Flatmark site folders and routing conventions
 | `_layouts/` | Site layout overrides. |
 | `_includes/` | Site include overrides. |
 | `_i18n/` | Resource bundles used by Jinja. |
-| `_sass/` | Sass sources compiled to `_site/styles/`; requires a `sass` executable. |
+| `_sass/` | Sass sources compiled to `_site/styles/`; requires a `sass` executable. See [Use Sass stylesheets](/howtos/sass.html). |
 | `_themes/` | Local themes. |
 | `_site/` | Generated site output from `build`; this is what you deploy. |
 | `_preview/` | Preview output from `serve`, including drafts and scheduled pages. Never deploy it. |
