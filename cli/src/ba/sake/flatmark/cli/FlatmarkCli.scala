@@ -6,6 +6,7 @@ import io.undertow.Undertow
 import io.undertow.server.handlers.resource.{PathResourceManager, ResourceHandler}
 import io.undertow.Handlers
 import ba.sake.flatmark.SiteInitializer
+import ba.sake.flatmark.check.SiteChecker
 import ba.sake.flatmark.generation.{FlatmarkGenerator, GenerationMode}
 import ba.sake.flatmark.ssr.WebDriverHolder
 import ba.sake.sharaf.*
@@ -42,7 +43,18 @@ class FlatmarkCli(
         println(s"\nNext: ${cdHint}flatmark serve")
     }
 
-  def build(): Unit = {
+  def build(): Unit =
+    if !generate() then System.exit(1)
+
+  def check(): Unit = {
+    if !generate() then System.exit(1)
+    logger.info("Checking generated site")
+    val report = SiteChecker.check(siteRootFolder)
+    println(SiteChecker.format(report))
+    if report.hasErrors then System.exit(1)
+  }
+
+  private def generate(): Boolean = {
     logger.info("Flatmark build started")
     val startAtMillis = System.currentTimeMillis()
     val webDriverHolder = WebDriverHolder()
@@ -57,10 +69,8 @@ class FlatmarkCli(
     val finishAtMillis = System.currentTimeMillis()
     val totalSeconds = (finishAtMillis - startAtMillis).toDouble / 1000
     if success then logger.info(s"Flatmark build finished successfully in ${totalSeconds} s")
-    else {
-      logger.error(s"Flatmark build failed after ${totalSeconds} s")
-      System.exit(1)
-    }
+    else logger.error(s"Flatmark build failed after ${totalSeconds} s")
+    success
   }
 
   def serve(): Unit = {

@@ -6,7 +6,7 @@ import org.virtuslab.yaml.*
 
 import scala.jdk.CollectionConverters.*
 
-private[generation] object SiteConfigLoader {
+private[flatmark] object SiteConfigLoader {
   private val logger = LoggerFactory.getLogger(getClass.getName)
   private val DefaultSiteConfig = "name: My Site"
 

@@ -38,4 +38,4 @@ Render `page.toc` from a layout or include, not directly from a Markdown content
 contents after it renders the Markdown headings, so the value is available during layout rendering.
 
 Place the table-of-contents markup in an include such as `_includes/toc.html`, then include it from the page layout.
-See the [`page.toc` reference](/reference/template-context.html#page-toc-items) for its fields.
+See the [`page.toc` reference](/reference/template-context.html#pagetoc-items) for its fields.
