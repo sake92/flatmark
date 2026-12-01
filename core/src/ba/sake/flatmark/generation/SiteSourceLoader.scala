@@ -34,8 +34,11 @@ private[generation] object SiteSourceLoader {
       if !os.isDir(contentFolder) then
         throw FlatmarkException(s"The 'content/' folder is not a folder: ${contentFolder}")
       if os.list(contentFolder).isEmpty then logger.warn("The 'content/' folder is empty, no content to process.")
-      os.walk(contentFolder, skip = _.segments.exists(segment => segment.startsWith(".") || segment.startsWith("_")))
-        .filter(file => os.isFile(file) && (file.ext == "md" || file.ext.endsWith("html")))
+      os.walk(
+        contentFolder,
+        skip =
+          _.relativeTo(contentFolder).segments.exists(segment => segment.startsWith(".") || segment.startsWith("_"))
+      ).filter(file => os.isFile(file) && (file.ext == "md" || file.ext.endsWith("html")))
         .sorted
     }
   }

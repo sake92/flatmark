@@ -117,6 +117,21 @@ class GenerationSuite extends munit.FunSuite {
     assert(os.read(siteRoot / "_site/search/results.html").contains("Default Custom search"))
   }
 
+  test("a site under hidden or underscore folders still finds content, but skips them inside content/") {
+    val parent = os.temp.dir(prefix = "flatmark-generation-")
+    val siteRoot = parent / ".hidden" / "_work" / "site"
+    os.write(siteRoot / "_config.yaml", "theme:\n  enabled: false\nsearch:\n  enabled: false\n", createFolders = true)
+    writeLayouts(siteRoot)
+    os.write(siteRoot / "content/index.md", "# Home", createFolders = true)
+    os.write(siteRoot / "content/_drafts/draft.md", "# Draft", createFolders = true)
+    os.write(siteRoot / "content/.notes/note.md", "# Note", createFolders = true)
+
+    assert(generate(siteRoot))
+    assert(os.exists(siteRoot / "_site/index.html"))
+    assert(!os.exists(siteRoot / "_site/_drafts/draft.html"))
+    assert(!os.exists(siteRoot / "_site/.notes/note.html"))
+  }
+
   private def site(config: String = "theme:\n  enabled: false\nsearch:\n  enabled: false\n"): os.Path = {
     val root = os.temp.dir(prefix = "flatmark-generation-")
     os.write(root / "_config.yaml", config)
