@@ -92,13 +92,35 @@ case class CategoryContext(
 }
 
 case class TagContext(
+    key: String,
     label: String,
-    description: String
+    description: String,
+    url: Option[String],
+    items: Seq[PageContext]
 ) {
   def toJavaContext: ju.Map[String, Object] =
     Map(
+      "key" -> key,
       "label" -> label,
-      "description" -> description
+      "description" -> description,
+      "url" -> url.orNull,
+      "items" -> items.map(_.toJavaContext).asJava
+    ).asJava
+}
+
+/** A tag reference on a page (`page.tags` entries), without the list of tagged pages. */
+case class PageTagContext(
+    key: String,
+    label: String,
+    description: String,
+    url: Option[String]
+) {
+  def toJavaContext: ju.Map[String, Object] =
+    Map(
+      "key" -> key,
+      "label" -> label,
+      "description" -> description,
+      "url" -> url.orNull
     ).asJava
 }
 
@@ -114,7 +136,9 @@ case class PageContext(
     url: String,
     themeProps: Map[String, Any],
     toc: Seq[TocItemContext],
-    publicationStatus: PublicationStatus = PublicationStatus.Published
+    publicationStatus: PublicationStatus = PublicationStatus.Published,
+    tags: Seq[PageTagContext] = Seq.empty,
+    tag: Option[TagContext] = None // Set only on generated tag pages
     // TODO summary: String = "", // Optional summary field
 ) {
   def toJavaContext: ju.Map[String, Object] =
@@ -131,7 +155,9 @@ case class PageContext(
       "toc" -> toc.map(_.toJavaContext).asJava,
       "draft" -> Boolean.box(publicationStatus == PublicationStatus.Draft),
       "unpublished" -> Boolean.box(!publicationStatus.isPublished),
-      "unpublished_reason" -> publicationStatus.unpublishedReason.orNull
+      "unpublished_reason" -> publicationStatus.unpublishedReason.orNull,
+      "tags" -> tags.map(_.toJavaContext).asJava,
+      "tag" -> tag.map(_.toJavaContext).orNull
     ).asJava
 
   override def toString: String =

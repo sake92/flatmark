@@ -59,6 +59,7 @@ case class PageConfig(
     publish_date: Option[LocalDateTime] = None,
     draft: Boolean = false,
     ext: Option[String] = None,
+    tags: List[String] = List.empty,
     pagination: PaginationConfig = PaginationConfig(),
     theme_props: Map[String, String] = Map.empty
 ) derives YamlCodec

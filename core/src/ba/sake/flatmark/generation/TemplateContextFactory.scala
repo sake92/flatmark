@@ -4,10 +4,17 @@ import ba.sake.flatmark.*
 import org.virtuslab.yaml.{Node, Tag}
 
 import java.util.Locale
-import scala.collection.immutable.ListMap
 import scala.jdk.CollectionConverters.*
 
-private[generation] final class TemplateContextFactory(siteConfig: SiteConfig, dataYamls: Map[String, Node]) {
+private[generation] final class TemplateContextFactory(
+    siteConfig: SiteConfig,
+    dataYamls: Map[String, Node],
+    plan: SitePlan,
+    tagPagesEnabled: Boolean
+) {
+  private def tagUrl(language: Locale, key: String): Option[String] =
+    plan.tagUrl(language, key, tagPagesEnabled)
+
   def create(
       languageRoutes: Seq[(Locale, String)],
       language: Locale,
@@ -19,7 +26,8 @@ private[generation] final class TemplateContextFactory(siteConfig: SiteConfig, d
       items: Option[Seq[PageContext]],
       currentPage: Int,
       totalItems: Int,
-      categoryContexts: ListMap[String, CategoryContext]
+      listings: SiteListings,
+      currentTag: Option[TagContext] = None
   ): TemplateContext = {
     val languageContexts = languageRoutes.map { case (locale, url) =>
       LanguageContext(locale.toLanguageTag, locale.getDisplayLanguage(locale), url)
@@ -37,8 +45,8 @@ private[generation] final class TemplateContextFactory(siteConfig: SiteConfig, d
         siteConfig.base_url,
         languageContexts,
         SearchContext(siteConfig.search.enabled),
-        categoryContexts,
-        siteConfig.tags.map { case (key, value) => key -> TagContext(value.label, value.description) },
+        listings.categories,
+        listings.tags,
         CodeHighlightContext(siteConfig.code_highlight.enabled),
         MathHighlightContext(siteConfig.math_highlight.enabled),
         data
@@ -55,7 +63,17 @@ private[generation] final class TemplateContextFactory(siteConfig: SiteConfig, d
         getUrl(currentPage),
         pageConfig.theme_props,
         toc = Seq.empty,
-        publicationStatus
+        publicationStatus,
+        tags = pageConfig.tags.map { key =>
+          val config = siteConfig.tags.get(key)
+          PageTagContext(
+            key,
+            config.map(_.label).getOrElse(key),
+            config.map(_.description).getOrElse(""),
+            tagUrl(language, key)
+          )
+        },
+        tag = currentTag
       ),
       items.map(pageItems =>
         PaginatorContext(

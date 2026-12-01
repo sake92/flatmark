@@ -65,6 +65,12 @@ final class FlatmarkGenerator(
       Thread.currentThread.getContextClassLoader
     )
 
+    def hasLayout(name: String): Boolean = {
+      val layout = os.RelPath(s"_layouts/${name}")
+      os.exists(siteRootFolder / layout) || themeFolder.exists(folder => os.exists(folder / layout))
+    }
+    val tagPagesEnabled = hasLayout("tag.html")
+
     try
       TransactionalSiteOutput.publish(siteRootFolder, mode.outputFolderName) { outputFolder =>
         val templateHandler =
@@ -75,7 +81,9 @@ final class FlatmarkGenerator(
           outputFolder,
           markdownRenderer,
           templateHandler,
-          sources.dataYamls
+          sources.dataYamls,
+          plan,
+          tagPagesEnabled
         )
         val assets = AssetPublisher(siteRootFolder, outputFolder, themeFolder)
 
@@ -91,12 +99,14 @@ final class FlatmarkGenerator(
             route.language,
             plan.languageRoutes(file),
             paginateItems = None,
-            plan.categoryContexts(route.language)
+            plan.listings(route.language, tagPagesEnabled)
           )
         }
 
         val contentByLanguageAndCategory = plan.contentByLanguageAndCategory(contentResults)
-        val categoryContextsByLanguage = plan.categoryContextsByLanguage(contentByLanguageAndCategory)
+        val contentByLanguageAndTag = plan.contentByLanguageAndTag(contentResults)
+        val listingsByLanguage =
+          plan.listingsByLanguage(contentByLanguageAndCategory, contentByLanguageAndTag, tagPagesEnabled)
         val indexResults = plan.indexFiles.flatMap { file =>
           val route = plan.route(file)
           renderer.render(
@@ -106,17 +116,37 @@ final class FlatmarkGenerator(
             route.language,
             plan.languageRoutes(file),
             paginateItems = Some(plan.itemsForIndex(file, contentByLanguageAndCategory)),
-            categoryContextsByLanguage(route.language.toLanguageTag)
+            listingsByLanguage(route.language.toLanguageTag)
           )
         }
 
+        // generated tag pages; a content file at the same path takes precedence
+        if tagPagesEnabled then
+          plan.usedLanguages.foreach { language =>
+            val listings = listingsByLanguage(language.toLanguageTag)
+            listings.tags.values.filter(_.items.nonEmpty).foreach { tag =>
+              val path = plan.tagPath(language, tag.key)
+              if !os.exists(outputFolder / path) then
+                renderer.renderTagPage(path, language, plan.tagLanguageRoutes(tag.key), tag, listings)
+            }
+          }
+        if hasLayout("tags.html") then
+          plan.usedLanguages.filter(plan.hasTaggedContent).foreach { language =>
+            val path = plan.tagsIndexPath(language)
+            if !os.exists(outputFolder / path) then
+              renderer.renderTagsIndexPage(
+                path,
+                plan.tagsIndexUrl(language),
+                language,
+                plan.tagsIndexLanguageRoutes,
+                listingsByLanguage(language.toLanguageTag)
+              )
+          }
+
         assets.publishSiteStatic()
         if siteConfig.search.enabled then {
-          val searchLayout = "_layouts/search-results.html"
-          val hasSearchLayout = os.exists(siteRootFolder / os.RelPath(searchLayout)) ||
-            themeFolder.exists(folder => os.exists(folder / os.RelPath(searchLayout)))
-          if hasSearchLayout && !os.exists(outputFolder / "search/results.html") then
-            renderer.renderSearchPage(plan.categoryContexts(siteConfig.lang))
+          if hasLayout("search-results.html") && !os.exists(outputFolder / "search/results.html") then
+            renderer.renderSearchPage(listingsByLanguage(siteConfig.lang.toLanguageTag))
 
           val entries = (contentResults ++ indexResults).map { result =>
             SearchEntry(title = result.page.title, url = result.page.url, text = result.page.text)

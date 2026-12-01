@@ -149,7 +149,9 @@ class SiteCheckerSuite extends munit.FunSuite {
     if layouts then writeLayouts(siteRoot)
     val webDriverHolder = WebDriverHolder()
     val generated =
-      try FlatmarkGenerator("", webDriverHolder, updateTheme = false, GenerationMode.Build).generate(siteRoot, useCache = false)
+      try
+        FlatmarkGenerator("", webDriverHolder, updateTheme = false, GenerationMode.Build)
+          .generate(siteRoot, useCache = false)
       finally webDriverHolder.quit()
     assert(generated, "site generation failed")
     SiteChecker.check(siteRoot)

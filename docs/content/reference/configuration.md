@@ -21,7 +21,7 @@ Site configuration is read from `_config.yaml` in the site root. Every key is op
 | `theme` | object | see below | Theme source and enablement. |
 | `search` | object | see below | Search-index generation. |
 | `categories` | mapping | empty | Category keys and their labels. |
-| `tags` | mapping | empty | Tag keys exposed to templates. |
+| `tags` | mapping | empty | Tag keys and their labels. Pages may also use tags that are not configured here. |
 | `code_highlight` | object | see below | Code highlighting during the build. |
 | `math_highlight` | object | see below | Math rendering during the build. |
 
@@ -79,6 +79,11 @@ Each entry in `categories` and `tags` has a required `label` and an optional `de
 string. A category appears in a language's template context only when that language contains the category's `index.md`
 or `index.html`.
 
+Pages assign tags with the `tags` front-matter key. Configuring a tag is optional: an unconfigured tag uses its key as
+its label and an empty description. Tag keys become file names of generated tag pages, so they must be non-blank, must
+not contain `/` or `\`, must not have leading or trailing whitespace, and must not be `.` or `..`. See
+[Tag pages](/howtos/tags.html).
+
 ### Base URL environment fallback
 
 `FLATMARK_BASE_URL` supplies `base_url` when the key is absent from `_config.yaml`. A configured `base_url` takes
@@ -97,6 +102,7 @@ Page configuration is YAML front matter at the beginning of a Markdown or HTML c
 | `publish_date` | local date-time or null | null | Date and time (`yyyy-MM-dd HH:mm`) interpreted in the site time zone. A future date makes the page scheduled. |
 | `draft` | boolean | `false` | Marks the page as a draft. |
 | `ext` | string or null | `html` | Generated filename extension. Must be one path segment. |
+| `tags` | list of strings | empty | Tag keys assigned to the page. Exposed as `page.tags`. |
 | `pagination` | object | see below | Pagination behavior for index pages. |
 | `theme_props` | string mapping | empty | Theme-specific values exposed as `page.theme_props`. |
 
@@ -109,6 +115,7 @@ description: The latest articles
 publish_date: 2025-01-01 11:11
 layout: index.html
 ext: html
+tags: [scala, tutorial]
 pagination:
   enabled: true
   per_page: 10

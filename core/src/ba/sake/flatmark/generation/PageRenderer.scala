@@ -8,7 +8,6 @@ import org.slf4j.LoggerFactory
 import org.virtuslab.yaml.Node
 
 import java.util.Locale
-import scala.collection.immutable.ListMap
 
 private[generation] final class PageRenderer(
     siteConfig: SiteConfig,
@@ -16,28 +15,91 @@ private[generation] final class PageRenderer(
     outputFolder: os.Path,
     markdownRenderer: FlatmarkMarkdownRenderer,
     templateHandler: FlatmarkTemplateHandler,
-    dataYamls: Map[String, Node]
+    dataYamls: Map[String, Node],
+    plan: SitePlan,
+    tagPagesEnabled: Boolean
 ) {
   private val logger = LoggerFactory.getLogger(getClass.getName)
   private val UrlAttributes = Seq("href", "src", "cite", "action", "formaction", "data", "poster", "manifest")
-  private val contextFactory = TemplateContextFactory(siteConfig, dataYamls)
+  private val contextFactory = TemplateContextFactory(siteConfig, dataYamls, plan, tagPagesEnabled)
 
-  def renderSearchPage(categoryContexts: ListMap[String, CategoryContext]): Unit = {
-    val path = os.RelPath("search/results.html")
-    val context = contextFactory.create(
-      Seq(siteConfig.lang -> "/search/results.html"),
+  def renderSearchPage(listings: SiteListings): Unit =
+    renderGeneratedPage(
+      os.RelPath("search/results.html"),
+      "/search/results.html",
       siteConfig.lang,
+      Seq(siteConfig.lang -> "/search/results.html"),
       PageConfig(layout = Some("search-results.html"), title = "Search"),
-      PublicationStatus.Published,
-      "search-results.html",
-      _ => path,
-      _ => s"${siteConfig.base_url.getOrElse("")}/search/results.html",
-      None,
-      1,
-      0,
-      categoryContexts
+      items = None,
+      listings
     )
-    os.write.over(outputFolder / path, renderLayout(context, siteConfig.lang), createFolders = true)
+
+  def renderTagPage(
+      path: os.RelPath,
+      language: Locale,
+      languageRoutes: Seq[(Locale, String)],
+      tag: TagContext,
+      listings: SiteListings
+  ): Unit =
+    renderGeneratedPage(
+      path,
+      s"/${path}",
+      language,
+      languageRoutes,
+      PageConfig(
+        layout = Some("tag.html"),
+        title = tag.label,
+        description = tag.description,
+        pagination = PaginationConfig(enabled = false)
+      ),
+      items = Some(tag.items),
+      listings,
+      currentTag = Some(tag)
+    )
+
+  def renderTagsIndexPage(
+      path: os.RelPath,
+      url: String,
+      language: Locale,
+      languageRoutes: Seq[(Locale, String)],
+      listings: SiteListings
+  ): Unit =
+    renderGeneratedPage(
+      path,
+      url,
+      language,
+      languageRoutes,
+      PageConfig(layout = Some("tags.html"), title = "Tags"),
+      items = None,
+      listings
+    )
+
+  /** Renders a page that has no source file in `content/`, directly through its layout. */
+  private def renderGeneratedPage(
+      path: os.RelPath,
+      url: String,
+      language: Locale,
+      languageRoutes: Seq[(Locale, String)],
+      pageConfig: PageConfig,
+      items: Option[Seq[PageContext]],
+      listings: SiteListings,
+      currentTag: Option[TagContext] = None
+  ): Unit = {
+    val context = contextFactory.create(
+      languageRoutes,
+      language,
+      pageConfig,
+      PublicationStatus.Published, // generated pages are never drafts
+      pageConfig.layout.getOrElse("page.html"),
+      _ => path,
+      _ => s"${siteConfig.base_url.getOrElse("")}${url}",
+      items,
+      1,
+      items.map(_.size).getOrElse(0),
+      listings,
+      currentTag
+    )
+    os.write.over(outputFolder / path, renderLayout(context, language), createFolders = true)
   }
 
   def render(
@@ -47,7 +109,7 @@ private[generation] final class PageRenderer(
       language: Locale,
       languageRoutes: Seq[(Locale, String)],
       paginateItems: Option[Seq[PageContext]],
-      categoryContexts: ListMap[String, CategoryContext]
+      listings: SiteListings
   ): Seq[TemplateContext] = {
     logger.debug(s"Rendering templated file: ${file}")
     val relativePath = file.relativeTo(contentFolder)
@@ -67,7 +129,7 @@ private[generation] final class PageRenderer(
             items = Some(pageItems),
             currentPage = index + 1,
             totalItems = items.size,
-            categoryContexts
+            listings
           )
         }
       case Some(items) =>
@@ -83,7 +145,7 @@ private[generation] final class PageRenderer(
             items = Some(items),
             currentPage = 1,
             totalItems = items.size,
-            categoryContexts
+            listings
           )
         )
       case None =>
@@ -99,7 +161,7 @@ private[generation] final class PageRenderer(
             items = None,
             currentPage = 1,
             totalItems = 0,
-            categoryContexts
+            listings
           )
         )
     }
@@ -116,7 +178,7 @@ private[generation] final class PageRenderer(
       items: Option[Seq[PageContext]],
       currentPage: Int,
       totalItems: Int,
-      categoryContexts: ListMap[String, CategoryContext]
+      listings: SiteListings
   ): TemplateContext = {
     val baseUrl = siteConfig.base_url.getOrElse("")
     val context = contextFactory.create(
@@ -130,7 +192,7 @@ private[generation] final class PageRenderer(
       items,
       currentPage,
       totalItems,
-      categoryContexts
+      listings
     )
     renderSingle(file, context, language)
   }

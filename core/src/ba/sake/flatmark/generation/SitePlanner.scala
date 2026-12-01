@@ -2,6 +2,8 @@ package ba.sake.flatmark.generation
 
 import ba.sake.flatmark.*
 
+import org.slf4j.LoggerFactory
+
 import java.time.{Instant, LocalDateTime, ZoneOffset, ZonedDateTime}
 import java.util.Locale
 import scala.collection.immutable.ListMap
@@ -11,6 +13,12 @@ private[generation] final case class ContentRoute(
     language: Locale,
     logicalPath: String,
     url: String
+)
+
+/** Category and tag listings exposed as `site.categories` and `site.tags`. */
+private[generation] final case class SiteListings(
+    categories: ListMap[String, CategoryContext],
+    tags: ListMap[String, TagContext]
 )
 
 private[generation] final class SitePlan private[generation] (
@@ -33,6 +41,85 @@ private[generation] final class SitePlan private[generation] (
     (contentFiles ++ indexFiles).filterNot(publicationStatus(_).isPublished).sorted
 
   def route(file: os.Path): ContentRoute = routesByFile(file)
+
+  // tags used by non-index content pages, per language tag
+  private val usedTagsByLanguage: Map[String, Set[String]] =
+    contentFiles.groupMapReduce(file => route(file).language.toLanguageTag)(file => pageConfig(file).tags.toSet)(_ ++ _)
+
+  def hasTaggedContent(language: Locale): Boolean =
+    usedTagsByLanguage.get(language.toLanguageTag).exists(_.nonEmpty)
+
+  def hasTaggedContent(language: Locale, key: String): Boolean =
+    usedTagsByLanguage.get(language.toLanguageTag).exists(_.contains(key))
+
+  /** Configured tags in config order, followed by unconfigured tags used in this language, sorted by key. */
+  def tagKeys(language: Locale): Seq[String] = {
+    val unconfigured =
+      usedTagsByLanguage.getOrElse(language.toLanguageTag, Set.empty).filterNot(siteConfig.tags.contains)
+    siteConfig.tags.keys.toSeq ++ unconfigured.toSeq.sorted
+  }
+
+  def tagPath(language: Locale, key: String): os.RelPath =
+    os.RelPath(s"${languagePathPrefix(language)}tags/${key}.html")
+
+  def tagsIndexPath(language: Locale): os.RelPath = os.RelPath(s"${languagePathPrefix(language)}tags/index.html")
+
+  def tagsIndexUrl(language: Locale): String = s"/${languagePathPrefix(language)}tags"
+
+  /** URL of a generated tag page, if one is generated for this language. */
+  def tagUrl(language: Locale, key: String, tagPagesEnabled: Boolean): Option[String] =
+    Option.when(tagPagesEnabled && hasTaggedContent(language, key))(s"/${tagPath(language, key)}")
+
+  def tagLanguageRoutes(key: String): Seq[(Locale, String)] =
+    usedLanguages.map { language =>
+      val url = if hasTaggedContent(language, key) then s"/${tagPath(language, key)}" else languageHomeUrl(language)
+      language -> url
+    }
+
+  def tagsIndexLanguageRoutes: Seq[(Locale, String)] =
+    usedLanguages.map { language =>
+      language -> (if hasTaggedContent(language) then tagsIndexUrl(language) else languageHomeUrl(language))
+    }
+
+  def tagContexts(
+      language: Locale,
+      tagPagesEnabled: Boolean,
+      contentByTag: Map[String, Seq[PageContext]] = Map.empty
+  ): ListMap[String, TagContext] =
+    ListMap.from(tagKeys(language).map { key =>
+      val config = siteConfig.tags.get(key)
+      key -> TagContext(
+        key,
+        config.map(_.label).getOrElse(key),
+        config.map(_.description).getOrElse(""),
+        tagUrl(language, key, tagPagesEnabled),
+        contentByTag.getOrElse(key, Seq.empty)
+      )
+    })
+
+  def listings(language: Locale, tagPagesEnabled: Boolean): SiteListings =
+    SiteListings(categoryContexts(language), tagContexts(language, tagPagesEnabled))
+
+  def contentByLanguageAndTag(results: Seq[TemplateContext]): Map[(String, String), Seq[PageContext]] =
+    results
+      .flatMap(result => result.page.tags.map(tag => (result.page.lang.code -> tag.key) -> result.page))
+      .groupMap(_._1)(_._2)
+      .view
+      .mapValues(items => sortItems(items, "-publish_date"))
+      .toMap
+
+  def listingsByLanguage(
+      contentByCategory: Map[(String, String), Seq[PageContext]],
+      contentByTag: Map[(String, String), Seq[PageContext]],
+      tagPagesEnabled: Boolean
+  ): Map[String, SiteListings] = {
+    val categories = categoryContextsByLanguage(contentByCategory)
+    usedLanguages.map { language =>
+      val languageTag = language.toLanguageTag
+      val tagContent = contentByTag.collect { case ((`languageTag`, tag), pages) => tag -> pages }
+      languageTag -> SiteListings(categories(languageTag), tagContexts(language, tagPagesEnabled, tagContent))
+    }.toMap
+  }
 
   def languageRoutes(file: os.Path): Seq[(Locale, String)] = {
     val currentRoute = route(file)
@@ -89,8 +176,12 @@ private[generation] final class SitePlan private[generation] (
       key,
       content.iterator.collect { case ((language, _), pages) if language == key._1 => pages }.flatten.toSeq
     )
+    sortItems(items, pageConfig(file).pagination.sort_by)
+  }
+
+  private def sortItems(items: Seq[PageContext], sortBy: String): Seq[PageContext] = {
     val missingDate = LocalDateTime.MIN.atZone(ZoneOffset.UTC)
-    pageConfig(file).pagination.sort_by match {
+    sortBy match {
       case "publish_date"  => items.sortBy(_.publishDate.getOrElse(missingDate))
       case "-publish_date" => items.sortBy(_.publishDate.getOrElse(missingDate))(using Ordering[ZonedDateTime].reverse)
       case "title"         => items.sortBy(_.title)
@@ -100,9 +191,13 @@ private[generation] final class SitePlan private[generation] (
 
   private def languageHomeUrl(language: Locale): String =
     if siteConfig.lang == language then "/" else s"/${language.toLanguageTag}"
+
+  private def languagePathPrefix(language: Locale): String =
+    if siteConfig.lang == language then "" else s"${language.toLanguageTag}/"
 }
 
 private[generation] object SitePlanner {
+  private val logger = LoggerFactory.getLogger(getClass.getName)
   private val Iso2LanguageCodes = Set(Locale.getISOLanguages*)
 
   def plan(sources: SiteSources, siteConfig: SiteConfig, mode: GenerationMode, now: Instant): SitePlan = {
@@ -132,6 +227,11 @@ private[generation] object SitePlanner {
     val usedLanguages =
       (siteConfig.lang.toLanguageTag :: translationLanguages.toList).distinct.sorted.map(Locale.forLanguageTag)
     val (indexFiles, contentFiles) = files.partition(_.baseName == "index")
+    for
+      file <- files
+      tag <- sources.pageConfigs(file).tags
+      if !siteConfig.tags.contains(tag)
+    do logger.debug(s"Tag '${tag}' used in '${file}' is not configured in _config.yaml; using the key as its label.")
     new SitePlan(
       contentFiles,
       indexFiles,

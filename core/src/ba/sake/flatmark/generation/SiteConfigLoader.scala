@@ -31,6 +31,9 @@ private[flatmark] object SiteConfigLoader {
     val baseUrl = decoded.base_url
       .orElse(System.getenv().asScala.get("FLATMARK_BASE_URL").filterNot(_.isBlank))
       .map(_.stripSuffix("/"))
+    decoded.tags.keys.find(!TagKeys.isValid(_)).foreach { tag =>
+      throw FlatmarkException(s"Invalid tag '${tag}' in ${configFile}: ${TagKeys.Requirement}")
+    }
     val config = decoded.copy(base_url = baseUrl)
     logger.debug(s"Site configuration: ${config}")
     config

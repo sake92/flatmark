@@ -50,6 +50,20 @@ content files use `page.html` by default.
 A first-level folder acts as a category when the same key is declared in `_config.yaml`. Its index receives the
 category's non-index content items. See [Template context](/reference/template-context.html) for the available values.
 
+## Generated pages
+
+Flatmark generates some pages from layouts without a source file in `content/`. Each is generated only when its layout
+exists in the site's or theme's `_layouts/`, and a content file that produces the same output path takes precedence.
+
+| Layout | Output | Generated when |
+|---|---|---|
+| `search-results.html` | `_site/search/results.html` | `search.enabled` is `true`. |
+| `tag.html` | `_site/tags/<tag>.html` | For each tag used by at least one page of the language. |
+| `tags.html` | `_site/tags/index.html` | For each language that has tagged pages. |
+
+Tag pages for a translation language are written below its language folder, for example `_site/bs/tags/scala.html`.
+Only non-index pages count as tagged pages.
+
 ## Translations
 
 A first-level folder named with an ISO 639-1 two-letter language code is treated as a translation root:

@@ -71,9 +71,21 @@ private[generation] object SiteSourceLoader {
         s"Unsupported sort order '${config.pagination.sort_by}' in '${file}'. Supported: ${SupportedSortOrders.toSeq.sorted
             .mkString(", ")}."
       )
+    config.tags.foreach { tag =>
+      if !TagKeys.isValid(tag) then
+        throw FlatmarkException(s"Invalid tag '${tag}' in '${file}': ${TagKeys.Requirement}")
+    }
     config.ext.foreach { extension =>
       if extension.isBlank || extension == "." || extension == ".." || extension.exists(ch => ch == '/' || ch == '\\')
       then throw FlatmarkException(s"Invalid output extension '${extension}' in '${file}': expected one path segment.")
     }
   }
+}
+
+/** Tag keys become file names of generated tag pages (`tags/<key>.html`). */
+private[generation] object TagKeys {
+  val Requirement = "expected a non-blank key without '/', '\\', or surrounding whitespace, other than '.' or '..'."
+
+  def isValid(key: String): Boolean =
+    !key.isBlank && key == key.trim && key != "." && key != ".." && !key.exists(ch => ch == '/' || ch == '\\')
 }

@@ -17,7 +17,7 @@ Flatmark supplies three top-level objects to Jinja templates: `site`, `page`, an
 | `langs` | list | Languages available for the current logical page. |
 | `search.enabled` | boolean | Search-index feature switch. |
 | `categories` | mapping | Categories available in the current language. |
-| `tags` | mapping | Configured tags. |
+| `tags` | mapping | Configured tags, followed by unconfigured tags used in the current language. |
 | `code_highlight.enabled` | boolean | Code-highlighting feature switch. |
 | `math_highlight.enabled` | boolean | Math-rendering feature switch. |
 | `data` | mapping | YAML documents loaded from `_data/`. |
@@ -44,7 +44,19 @@ A category is present only when its `index.md` or `index.html` exists for the cu
 
 ### `site.tags` entries
 
-Each configured tag has `label` and `description` string fields.
+Each tag is keyed by its key. Configured tags come first, in `_config.yaml` order, followed by unconfigured tags used by
+pages in the current language, sorted by key.
+
+| Field | Type | Description |
+|---|---|---|
+| `key` | string | Tag key. |
+| `label` | string | Configured label, or the key for an unconfigured tag. |
+| `description` | string | Configured description, or empty. |
+| `url` | string or null | URL of the generated tag page in the current language; null when no tag page is generated. |
+| `items` | list of page objects | Non-index pages in the current language with this tag, newest `publish_date` first. Empty while ordinary content pages are rendered. |
+
+A tag page is generated only when a `tag.html` layout exists and the tag has at least one page in that language. See
+[Tag pages](/howtos/tags.html).
 
 ### `site.data`
 
@@ -65,12 +77,25 @@ available as `site.data.authors`. Nested YAML mappings and sequences retain thei
 | `url` | string | Generated URL, including `base_url` when configured. |
 | `theme_props` | mapping | Theme-specific front-matter values. |
 | `toc` | list | Heading hierarchy. Populated when the layout is rendered. |
+| `tags` | list | Tags from the page's `tags` front matter, in front-matter order. |
+| `tag` | tag object or null | On a generated tag page, the `site.tags` entry being listed. Null on other pages. |
 | `draft` | boolean | Whether the front matter sets `draft: true`. |
 | `unpublished` | boolean | Whether the page is a draft or scheduled for a future `publish_date`. Only `true` under `flatmark serve`, since `build` omits these pages. |
 | `unpublished_reason` | string or null | `draft`, `scheduled`, or null for published pages. |
 
 See [drafts and scheduled pages](/reference/configuration.html#drafts-and-scheduled-pages) for the publishing rule.
 These fields are also available on page objects in `paginator.items` and `site.categories` items.
+
+### `page.tags` items
+
+| Field | Type | Description |
+|---|---|---|
+| `key` | string | Tag key. |
+| `label` | string | Configured label, or the key for an unconfigured tag. |
+| `description` | string | Configured description, or empty. |
+| `url` | string or null | URL of the generated tag page, or null when no tag page is generated. |
+
+Page objects in `paginator.items`, `site.categories` items, and `site.tags` items also carry `tags`.
 
 ### `page.toc` items
 
@@ -83,7 +108,8 @@ These fields are also available on page objects in `paginator.items` and `site.c
 
 ## `paginator`
 
-`paginator` is populated for `index.md` and `index.html` pages. It is an empty mapping on other pages.
+`paginator` is populated for `index.md` and `index.html` pages and for generated tag pages. It is an empty mapping on
+other pages. On a tag page, `paginator.items` holds all pages with that tag and pagination is disabled.
 
 | Field | Type | Description |
 |---|---|---|
