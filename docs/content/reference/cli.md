@@ -41,8 +41,14 @@ flatmark init -i my-site
 | `-l`, `--log-level` | `info` | Log level: `debug`, `info`, or `error`. |
 | `--no-cache` | off | Skip cached server-side rendering results. |
 | `--update-theme` | off | Pull the configured remote theme when it is already cached. |
+| `--no-open` | off | Do not open the site in the default browser after `serve` finishes the initial generation. |
 
 `--host` and `--port` have no effect on the generated site produced by `build`.
+
+By default, `serve` opens `http://{host}:{port}` in your default browser once the initial generation finishes. When
+`--host` is `0.0.0.0`, the browser opens `localhost` instead. Flatmark skips this step when no display is available,
+for example when the `CI` environment variable is set or, on Linux, when neither `DISPLAY` nor `WAYLAND_DISPLAY` is set.
+If the browser cannot be opened, `serve` logs a message and keeps running.
 
 ## Environment variables
 

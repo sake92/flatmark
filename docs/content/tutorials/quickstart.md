@@ -74,8 +74,9 @@ Start the development server from the `my-site` folder:
 flatmark serve
 ```
 
-The first run may download the default theme and a compatible headless Chrome runtime. When the server reports that it
-has started, open <http://localhost:5555>. You will see the heading and paragraph from `content/index.md`.
+The first run may download the default theme and a compatible headless Chrome runtime. When the initial generation
+finishes, Flatmark opens <http://localhost:5555> in your default browser. You will see the heading and paragraph from
+`content/index.md`. If the browser does not open, or you ran `flatmark serve --no-open`, open the address yourself.
 
 `_config.yaml` holds site settings such as the name and description. See the
 [configuration reference](/reference/configuration.html) for all options.

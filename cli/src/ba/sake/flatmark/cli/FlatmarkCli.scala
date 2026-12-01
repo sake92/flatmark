@@ -17,7 +17,14 @@ import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
 import io.undertow.server.handlers.BlockingHandler
 
-class FlatmarkCli(siteRootFolder: os.Path, host: String, port: Int, useCache: Boolean, updateTheme: Boolean) {
+class FlatmarkCli(
+    siteRootFolder: os.Path,
+    host: String,
+    port: Int,
+    useCache: Boolean,
+    updateTheme: Boolean,
+    openBrowser: Boolean = false
+) {
   private val logger = LoggerFactory.getLogger(getClass.getName)
 
   def init(): Unit =
@@ -70,6 +77,7 @@ class FlatmarkCli(siteRootFolder: os.Path, host: String, port: Int, useCache: Bo
       try generator.generate(siteRootFolder, useCache)
       finally webDriverHolder.quit()
     }
+    if openBrowser then BrowserOpener.open(BrowserOpener.serverUrl(host, port))
 
     os.watch.watch(
       Seq(siteRootFolder),
