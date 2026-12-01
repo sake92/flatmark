@@ -79,7 +79,7 @@ class SwebserverFileHandler(baseFolder: os.Path, host: String, port: Int, next: 
 
   private def transformHtml(htmlStr: String): String = {
     htmlStr.lastIndexOf("</body>") match {
-      case -1 => htmlStr + InjectedScript
+      case -1    => htmlStr + InjectedScript
       case index =>
         val (before, after) = htmlStr.splitAt(index)
         before + InjectedScript + after
