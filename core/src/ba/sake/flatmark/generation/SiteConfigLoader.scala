@@ -35,6 +35,8 @@ private[flatmark] object SiteConfigLoader {
       throw FlatmarkException(s"Invalid tag '${tag}' in ${configFile}: ${TagKeys.Requirement}")
     }
     val config = decoded.copy(base_url = baseUrl)
+    if config.feed.limit <= 0 then
+      throw FlatmarkException(s"Invalid feed.limit in file: ${configFile}. Expected a positive number.")
     logger.debug(s"Site configuration: ${config}")
     config
   }

@@ -16,6 +16,7 @@ Flatmark supplies three top-level objects to Jinja templates: `site`, `page`, an
 | `base_url` | string or null | Configured base URL. |
 | `langs` | list | Languages available for the current logical page. |
 | `search.enabled` | boolean | Search-index feature switch. |
+| `feed` | feed object | Feeds of the current language. |
 | `categories` | mapping | Categories available in the current language. |
 | `tags` | mapping | Configured tags, followed by unconfigured tags used in the current language. |
 | `code_highlight.enabled` | boolean | Code-highlighting feature switch. |
@@ -39,8 +40,19 @@ Each configured category is keyed by its folder name.
 | `label` | string | Configured label. |
 | `description` | string | Configured description. |
 | `items` | list of page objects | Non-index pages in the category and current language. Empty while ordinary content pages are rendered. |
+| `feed` | feed object | Feeds of the category in the current language. |
 
 A category is present only when its `index.md` or `index.html` exists for the current language.
+
+### Feed objects
+
+`site.feed` and `site.categories.<key>.feed` have the same fields.
+
+| Field | Type | Description |
+|---|---|---|
+| `enabled` | boolean | Whether the feed is generated. False when feeds are disabled or `base_url` is not absolute. |
+| `atom_url` | string or null | Absolute URL of the Atom feed (`feed.xml`). |
+| `rss_url` | string or null | Absolute URL of the RSS 2.0 feed (`rss.xml`). |
 
 ### `site.tags` entries
 

@@ -144,6 +144,11 @@ final class FlatmarkGenerator(
           }
 
         assets.publishSiteStatic()
+        FeedGenerator(siteConfig, outputFolder).generate(
+          plan.usedLanguages,
+          contentByLanguageAndCategory,
+          listingsByLanguage
+        )
         if siteConfig.search.enabled then {
           if hasLayout("search-results.html") && !os.exists(outputFolder / "search/results.html") then
             renderer.renderSearchPage(listingsByLanguage(siteConfig.lang.toLanguageTag))

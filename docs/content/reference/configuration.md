@@ -22,6 +22,7 @@ Site configuration is read from `_config.yaml` in the site root. Every key is op
 | `timezone` | time-zone ID | system default | Zone applied to page `publish_date` values. |
 | `theme` | object | see below | Theme source and enablement. |
 | `search` | object | see below | Search-index generation. |
+| `feed` | object | see below | Atom and RSS feed generation. |
 | `categories` | mapping | empty | Category keys and their labels. |
 | `tags` | mapping | empty | Tag keys and their labels. Pages may also use tags that are not configured here. |
 | `code_highlight` | object | see below | Code highlighting during the build. |
@@ -44,6 +45,9 @@ theme:
 
 search:
   enabled: true
+feed:
+  enabled: true
+  limit: 20
 code_highlight:
   enabled: true
 math_highlight:
@@ -76,6 +80,18 @@ See the [themes reference](/reference/themes.html) for source URL parameters and
 | `search.enabled` | boolean | `true` | Generates `_site/search/entries.json`. |
 | `code_highlight.enabled` | boolean | `true` | Exposed as `site.code_highlight.enabled` for themes. |
 | `math_highlight.enabled` | boolean | `true` | Exposed as `site.math_highlight.enabled` for themes. |
+
+### Feeds
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `feed.enabled` | boolean | `true` | Generates Atom (`feed.xml`) and RSS 2.0 (`rss.xml`) feeds. Requires an absolute `base_url`. |
+| `feed.limit` | positive integer | `20` | Maximum number of items in each feed. |
+| `feed.full_content` | boolean | `false` | Adds the full rendered HTML of each page (Atom `content`, RSS `content:encoded`). |
+| `feed.categories` | boolean | `true` | Also generates a feed for each category. |
+
+Feeds contain absolute URLs, so `base_url` (or `FLATMARK_BASE_URL`) must be an absolute `http` or `https` URL. When it
+is missing, Flatmark logs a warning and skips the feeds. See the [feeds how-to](/howtos/feeds.html) for output paths.
 
 ### Categories and tags
 

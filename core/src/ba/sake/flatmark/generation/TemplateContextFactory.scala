@@ -63,6 +63,7 @@ private[generation] final class TemplateContextFactory(
         siteConfig.base_url,
         languageContexts,
         SearchContext(siteConfig.search.enabled),
+        FeedRoutes.context(siteConfig, language, category = None),
         listings.categories,
         listings.tags,
         CodeHighlightContext(siteConfig.code_highlight.enabled),

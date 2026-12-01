@@ -23,6 +23,7 @@ case class SiteContext(
     baseUrl: Option[String],
     langs: Seq[LanguageContext],
     search: SearchContext,
+    feed: FeedContext,
     categories: ListMap[String, CategoryContext],
     tags: ListMap[String, TagContext],
     codeHighlight: CodeHighlightContext,
@@ -36,6 +37,7 @@ case class SiteContext(
       "base_url" -> baseUrl.orNull, // Use null if baseUrl is None
       "langs" -> langs.map(_.toJavaContext).asJava,
       "search" -> search.toJavaContext,
+      "feed" -> feed.toJavaContext,
       "categories" -> categories.map { case (key, value) => key -> value.toJavaContext }.asJava,
       "tags" -> tags.map { case (key, value) => key -> value.toJavaContext }.asJava,
       "code_highlight" -> codeHighlight.toJavaContext,
@@ -64,6 +66,24 @@ case class SearchContext(
     Map("enabled" -> Boolean.box(enabled)).asJava
 }
 
+/** Feed URLs. Both URLs are absolute and present only when `enabled` is true. */
+case class FeedContext(
+    enabled: Boolean,
+    atomUrl: Option[String],
+    rssUrl: Option[String]
+) {
+  def toJavaContext: ju.Map[String, Object] =
+    Map(
+      "enabled" -> Boolean.box(enabled),
+      "atom_url" -> atomUrl.orNull,
+      "rss_url" -> rssUrl.orNull
+    ).asJava
+}
+
+object FeedContext {
+  val Disabled: FeedContext = FeedContext(enabled = false, None, None)
+}
+
 case class CodeHighlightContext(
     enabled: Boolean
 ) {
@@ -81,13 +101,15 @@ case class MathHighlightContext(
 case class CategoryContext(
     label: String,
     description: String,
-    items: Seq[PageContext]
+    items: Seq[PageContext],
+    feed: FeedContext = FeedContext.Disabled
 ) {
   def toJavaContext: ju.Map[String, Object] =
     Map(
       "label" -> label,
       "description" -> description,
-      "items" -> items.map(_.toJavaContext).asJava
+      "items" -> items.map(_.toJavaContext).asJava,
+      "feed" -> feed.toJavaContext
     ).asJava
 }
 

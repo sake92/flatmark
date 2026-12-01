@@ -64,6 +64,22 @@ exists in the site's or theme's `_layouts/`, and a content file that produces th
 Tag pages for a translation language are written below its language folder, for example `_site/bs/tags/scala.html`.
 Only non-index pages count as tagged pages.
 
+## Feeds
+
+When feeds are enabled and `base_url` is absolute, each feed is written next to the index of the section it describes.
+`feed.xml` is Atom 1.0 and `rss.xml` is RSS 2.0:
+
+```text
+_site/feed.xml, _site/rss.xml                 -> default language: items from all categories
+_site/blog/feed.xml, _site/blog/rss.xml       -> category "blog" in the default language
+_site/bs/feed.xml, _site/bs/rss.xml           -> translation "bs": items from all its categories
+_site/bs/blog/feed.xml, _site/bs/blog/rss.xml -> category "blog" in translation "bs"
+```
+
+Feed items are category pages with a `publish_date`, newest first. Category feeds exist only for categories whose
+index page exists in that language. A file at the same output path, for example `static/feed.xml`, takes precedence
+over the generated feed.
+
 ## Translations
 
 A first-level folder named with an ISO 639-1 two-letter language code is treated as a translation root:

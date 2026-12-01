@@ -21,6 +21,7 @@ case class SiteConfig(
     timezone: TimeZone = TimeZone.getDefault,
     theme: ThemeConfig = ThemeConfig(),
     search: SearchConfig = SearchConfig(),
+    feed: FeedConfig = FeedConfig(),
     categories: ListMap[String, CategoryConfig] = ListMap.empty,
     tags: ListMap[String, TagConfig] = ListMap.empty,
     code_highlight: CodeHighlightConfig = CodeHighlightConfig(),
@@ -34,6 +35,13 @@ case class ThemeConfig(
 
 case class SearchConfig(
     enabled: Boolean = true
+) derives YamlCodec
+
+case class FeedConfig(
+    enabled: Boolean = true,
+    limit: Int = 20,
+    full_content: Boolean = false,
+    categories: Boolean = true
 ) derives YamlCodec
 
 case class CategoryConfig(

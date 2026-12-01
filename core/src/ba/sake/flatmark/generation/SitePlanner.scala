@@ -147,7 +147,12 @@ private[generation] final class SitePlan private[generation] (
   ): ListMap[String, CategoryContext] =
     siteConfig.categories.flatMap { case (key, config) =>
       Option.when(routesByLanguageAndLogicalPath.contains(language.toLanguageTag -> s"${key}/index")) {
-        key -> CategoryContext(config.label, config.description, contentByCategory.getOrElse(key, Seq.empty))
+        key -> CategoryContext(
+          config.label,
+          config.description,
+          contentByCategory.getOrElse(key, Seq.empty),
+          FeedRoutes.context(siteConfig, language, Some(key))
+        )
       }
     }
 
