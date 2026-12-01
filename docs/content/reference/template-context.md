@@ -76,6 +76,9 @@ available as `site.data.authors`. Nested YAML mappings and sequences retain thei
 | `publish_date` | zoned date-time or null | Publication date in the configured site time zone. |
 | `rootRelPath` | string | Generated file path relative to `_site/`. |
 | `url` | string | Generated URL, including `base_url` when configured. |
+| `image` | string or null | Social preview image URL: the page `image`, or the site default. Absolute when `base_url` is configured. |
+| `image_alt` | string | Alt text for `image`; empty when not configured. |
+| `meta_tags` | HTML string | Ready-made `<head>` tags for SEO and social previews. See below. |
 | `theme_props` | mapping | Theme-specific front-matter values. |
 | `toc` | list | Heading hierarchy. Populated when the layout is rendered. |
 | `tags` | list | Tags from the page's `tags` front matter, in front-matter order. |
@@ -97,6 +100,38 @@ These fields are also available on page objects in `paginator.items` and `site.c
 | `url` | string or null | URL of the generated tag page, or null when no tag page is generated. |
 
 Page objects in `paginator.items`, `site.categories` items, and `site.tags` items also carry `tags`.
+
+### `page.image`
+
+Flatmark resolves `image` like this:
+
+- Absolute (`https://...`) and protocol-relative (`//...`) URLs are kept as they are.
+- Root-relative paths (`/images/a.png`) are prefixed with `base_url`.
+- Relative paths (`cover.png`) are resolved against the page URL, so `cover.png` on `/blog/post.html` becomes
+  `/blog/cover.png`.
+- The site default `image` from `_config.yaml` is resolved relative to the site root.
+
+Open Graph requires absolute image URLs. Without `base_url`, `page.image` is root-relative and Flatmark logs a warning.
+
+### `page.meta_tags`
+
+`page.meta_tags` contains HTML for the layout's `<head>`. Insert it with `{% raw %}{{ '{{' }} page.meta_tags }}{% endraw %}`. All values are
+HTML-escaped.
+
+| Tag | Emitted when |
+|---|---|
+| `<link rel="canonical">`, `og:url` | `base_url` is configured, so the page URL is absolute. |
+| `og:type` | Always: `article` when the page has `publish_date`, otherwise `website`. |
+| `og:title`, `twitter:title` | Always, from `page.title`. |
+| `og:description`, `twitter:description` | Page `description`, or the site `description`, is not empty. |
+| `og:site_name` | Site `name` is not empty. |
+| `og:locale` | Always, from the page language (for example `en_US`). |
+| `og:image`, `twitter:image` | `page.image` is set. |
+| `og:image:alt`, `twitter:image:alt` | `page.image` and `page.image_alt` are set. |
+| `twitter:card` | Always: `summary_large_image` with an image, otherwise `summary`. |
+
+Themes that need different tags can build them from `page.title`, `page.description`, `page.url`, and `page.image`
+instead.
 
 ### `page.toc` items
 

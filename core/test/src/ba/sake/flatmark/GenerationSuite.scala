@@ -2,6 +2,7 @@ package ba.sake.flatmark
 
 import ba.sake.flatmark.generation.{FlatmarkGenerator, GenerationMode}
 import ba.sake.flatmark.ssr.WebDriverHolder
+import org.jsoup.Jsoup
 
 import java.util.Locale
 
@@ -131,6 +132,86 @@ class GenerationSuite extends munit.FunSuite {
     assert(!os.exists(siteRoot / "_site/_drafts/draft.html"))
     assert(!os.exists(siteRoot / "_site/.notes/note.html"))
   }
+
+  test("page images are exposed as absolute URLs and rendered into meta_tags") {
+    val siteRoot = site(
+      """base_url: https://example.com/docs/
+        |name: Example
+        |description: Site description
+        |image: img/default.png
+        |image_alt: Default alt
+        |theme:
+        |  enabled: false
+        |search:
+        |  enabled: false
+        |""".stripMargin
+    )
+    writeLayouts(siteRoot, page = socialLayout)
+    os.write(
+      siteRoot / "content/blog/relative.md",
+      "---\ntitle: Relative\nimage: cover.png\nimage_alt: A cover\npublish_date: 2025-01-01 10:00\n---\n# R",
+      createFolders = true
+    )
+    os.write(siteRoot / "content/blog/root.md", "---\ntitle: Root\nimage: /img/root.png\n---\n# R")
+    os.write(siteRoot / "content/blog/abs.md", "---\ntitle: Abs\nimage: https://cdn.example.org/a.png\n---\n# A")
+    os.write(siteRoot / "content/blog/default.md", "---\ntitle: Default & <more>\n---\n# D")
+
+    assert(generate(siteRoot))
+
+    val relative = Jsoup.parse(os.read(siteRoot / "_site/blog/relative.html"))
+    assertEquals(relative.select("#image").text, "https://example.com/docs/blog/cover.png")
+    assertEquals(relative.select("#image-alt").text, "A cover")
+    assertEquals(meta(relative, "og:image"), "https://example.com/docs/blog/cover.png")
+    assertEquals(meta(relative, "og:image:alt"), "A cover")
+    assertEquals(meta(relative, "og:type"), "article")
+    assertEquals(meta(relative, "og:url"), "https://example.com/docs/blog/relative.html")
+    assertEquals(meta(relative, "og:description"), "Site description")
+    assertEquals(relative.select("link[rel=canonical]").attr("href"), "https://example.com/docs/blog/relative.html")
+    assertEquals(relative.select("meta[name=twitter:card]").attr("content"), "summary_large_image")
+    assertEquals(relative.select("meta[name=twitter:image]").attr("content"), "https://example.com/docs/blog/cover.png")
+
+    val root = Jsoup.parse(os.read(siteRoot / "_site/blog/root.html"))
+    assertEquals(root.select("#image").text, "https://example.com/docs/img/root.png")
+    assertEquals(root.select("#image-alt").text, "")
+    assertEquals(meta(root, "og:type"), "website")
+
+    val abs = Jsoup.parse(os.read(siteRoot / "_site/blog/abs.html"))
+    assertEquals(abs.select("#image").text, "https://cdn.example.org/a.png")
+
+    val default = Jsoup.parse(os.read(siteRoot / "_site/blog/default.html"))
+    assertEquals(default.select("#image").text, "https://example.com/docs/img/default.png")
+    assertEquals(default.select("#image-alt").text, "Default alt")
+    assertEquals(meta(default, "og:title"), "Default & <more>")
+  }
+
+  test("without base_url page images stay root-relative and URL-dependent tags are omitted") {
+    val siteRoot = site()
+    writeLayouts(siteRoot, page = socialLayout)
+    os.write(siteRoot / "content/blog/post.md", "---\ntitle: Post\nimage: cover.png\n---\n# P", createFolders = true)
+    os.write(siteRoot / "content/blog/plain.md", "---\ntitle: Plain\n---\n# P")
+
+    assert(generate(siteRoot))
+
+    val post = Jsoup.parse(os.read(siteRoot / "_site/blog/post.html"))
+    assertEquals(post.select("#image").text, "/blog/cover.png")
+    assertEquals(meta(post, "og:image"), "/blog/cover.png")
+    assert(post.select("link[rel=canonical]").isEmpty)
+    assert(post.select("meta[property=og:url]").isEmpty)
+
+    val plain = Jsoup.parse(os.read(siteRoot / "_site/blog/plain.html"))
+    assertEquals(plain.select("#image").text, "")
+    assert(plain.select("meta[property=og:image]").isEmpty)
+    assertEquals(plain.select("meta[name=twitter:card]").attr("content"), "summary")
+  }
+
+  private val socialLayout =
+    """<!doctype html><html><head>{{ page.meta_tags }}</head><body>
+      |<span id="image">{{ page.image }}</span><span id="image-alt">{{ page.image_alt }}</span>
+      |{{ page.content }}</body></html>
+      |""".stripMargin
+
+  private def meta(document: org.jsoup.nodes.Document, property: String): String =
+    document.select(s"""meta[property="${property}"]""").attr("content")
 
   private def site(config: String = "theme:\n  enabled: false\nsearch:\n  enabled: false\n"): os.Path = {
     val root = os.temp.dir(prefix = "flatmark-generation-")

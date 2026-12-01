@@ -16,6 +16,8 @@ Site configuration is read from `_config.yaml` in the site root. Every key is op
 | `name` | string | `My Site` | Site name exposed as `site.name`. |
 | `description` | string | empty | Site description exposed as `site.description`. |
 | `base_url` | string or null | null | URL prefix added to root-relative links and generated page URLs. |
+| `image` | string or null | null | Default social preview image for pages without their own `image`. Resolved relative to the site root. |
+| `image_alt` | string or null | null | Alt text for the default `image`. |
 | `lang` | language tag | `en` | Default content language. |
 | `timezone` | time-zone ID | system default | Zone applied to page `publish_date` values. |
 | `theme` | object | see below | Theme source and enablement. |
@@ -31,6 +33,8 @@ Example:
 name: My site
 description: Notes and articles
 base_url: https://example.com/docs
+image: images/social-card.png
+image_alt: Example site logo
 lang: en
 timezone: Europe/Sarajevo
 
@@ -101,6 +105,8 @@ Page configuration is YAML front matter at the beginning of a Markdown or HTML c
 | `description` | string | empty | Page description. |
 | `publish_date` | local date-time or null | null | Date and time (`yyyy-MM-dd HH:mm`) interpreted in the site time zone. A future date makes the page scheduled. |
 | `draft` | boolean | `false` | Marks the page as a draft. |
+| `image` | string or null | site `image` | Social preview image. Relative paths resolve against the page URL; `/`-prefixed paths against `base_url`. |
+| `image_alt` | string or null | site `image_alt` when the site image is used | Alt text for `image`. |
 | `ext` | string or null | `html` | Generated filename extension. Must be one path segment. |
 | `tags` | list of strings | empty | Tag keys assigned to the page. Exposed as `page.tags`. |
 | `pagination` | object | see below | Pagination behavior for index pages. |
@@ -113,6 +119,8 @@ Example:
 title: Recent posts
 description: The latest articles
 publish_date: 2025-01-01 11:11
+image: cover.png
+image_alt: A stack of newspapers
 layout: index.html
 ext: html
 tags: [scala, tutorial]

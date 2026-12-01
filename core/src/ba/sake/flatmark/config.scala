@@ -15,6 +15,8 @@ case class SiteConfig(
     name: String = "My Site",
     description: String = "",
     base_url: Option[String] = None,
+    image: Option[String] = None, // Default social preview image, relative to the site root
+    image_alt: Option[String] = None,
     lang: Locale = Locale.ENGLISH, // Default language
     timezone: TimeZone = TimeZone.getDefault,
     theme: ThemeConfig = ThemeConfig(),
@@ -58,6 +60,8 @@ case class PageConfig(
     description: String = "",
     publish_date: Option[LocalDateTime] = None,
     draft: Boolean = false,
+    image: Option[String] = None, // Social preview image, relative to the page or root-relative
+    image_alt: Option[String] = None,
     ext: Option[String] = None,
     tags: List[String] = List.empty,
     pagination: PaginationConfig = PaginationConfig(),

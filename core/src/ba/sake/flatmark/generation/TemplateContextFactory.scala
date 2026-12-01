@@ -1,9 +1,11 @@
 package ba.sake.flatmark.generation
 
 import ba.sake.flatmark.*
+import org.slf4j.LoggerFactory
 import org.virtuslab.yaml.{Node, Tag}
 
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 import scala.jdk.CollectionConverters.*
 
 private[generation] final class TemplateContextFactory(
@@ -12,6 +14,9 @@ private[generation] final class TemplateContextFactory(
     plan: SitePlan,
     tagPagesEnabled: Boolean
 ) {
+  private val logger = LoggerFactory.getLogger(getClass.getName)
+  private val warnedMissingBaseUrl = AtomicBoolean(false)
+
   private def tagUrl(language: Locale, key: String): Option[String] =
     plan.tagUrl(language, key, tagPagesEnabled)
 
@@ -38,6 +43,19 @@ private[generation] final class TemplateContextFactory(
       if siteConfig.lang == language then "/" else s"/${language.toLanguageTag}"
     )
     val data = dataYamls.map { case (key, value) => key -> nodeToJavaContext(value) }.asJava
+    val pageUrl = getUrl(currentPage)
+    val publishDate = pageConfig.publish_date.map(_.atZone(siteConfig.timezone.toZoneId))
+    val (image, imageAlt) = resolveImage(pageConfig, pageUrl)
+    val metaTags = SocialPreview.metaTags(
+      siteName = siteConfig.name,
+      title = pageConfig.title,
+      description = if pageConfig.description.nonEmpty then pageConfig.description else siteConfig.description,
+      pageUrl = pageUrl,
+      image = image,
+      imageAlt = imageAlt,
+      isArticle = publishDate.isDefined,
+      locale = language.toLanguageTag
+    )
     TemplateContext(
       SiteContext(
         siteConfig.name,
@@ -58,9 +76,12 @@ private[generation] final class TemplateContextFactory(
         content = "",
         text = "",
         currentLanguage,
-        pageConfig.publish_date.map(_.atZone(siteConfig.timezone.toZoneId)),
+        publishDate,
         rootRelPath(currentPage),
-        getUrl(currentPage),
+        pageUrl,
+        image,
+        imageAlt,
+        metaTags,
         pageConfig.theme_props,
         toc = Seq.empty,
         publicationStatus,
@@ -86,6 +107,30 @@ private[generation] final class TemplateContextFactory(
         )
       )
     )
+  }
+
+  /** Page image wins over the site default. The site default is resolved relative to the site root. */
+  private def resolveImage(pageConfig: PageConfig, pageUrl: String): (Option[String], String) = {
+    val pageImage = pageConfig.image.filterNot(_.isBlank)
+    val resolved = pageImage
+      .map(img => SocialPreview.resolveImageUrl(img, pageUrl, siteConfig.base_url))
+      .orElse(
+        siteConfig.image
+          .filterNot(_.isBlank)
+          .map { img =>
+            val rootRelative = if SocialPreview.isAbsolute(img) || img.startsWith("/") then img else s"/${img}"
+            SocialPreview.resolveImageUrl(rootRelative, pageUrl, siteConfig.base_url)
+          }
+      )
+    resolved.foreach { url =>
+      if !SocialPreview.isAbsolute(url) && warnedMissingBaseUrl.compareAndSet(false, true) then
+        logger.warn(
+          s"Page image '${url}' is not an absolute URL because base_url is not set. " +
+            "Social networks require absolute og:image URLs; set base_url in _config.yaml or FLATMARK_BASE_URL."
+        )
+    }
+    val alt = if pageImage.isDefined then pageConfig.image_alt else siteConfig.image_alt
+    (resolved, alt.getOrElse(""))
   }
 
   private def nodeToJavaContext(node: Node): Object = node match {

@@ -136,6 +136,9 @@ case class PageContext(
     publishDate: Option[java.time.ZonedDateTime],
     rootRelPath: os.RelPath,
     url: String,
+    image: Option[String], // Absolute URL when base_url is configured
+    imageAlt: String,
+    metaTags: String, // Ready-made SEO / social preview tags for <head>
     themeProps: Map[String, Any],
     toc: Seq[TocItemContext],
     publicationStatus: PublicationStatus = PublicationStatus.Published,
@@ -153,6 +156,9 @@ case class PageContext(
       "publish_date" -> publishDate.orNull,
       "rootRelPath" -> rootRelPath.toString,
       "url" -> url,
+      "image" -> image.orNull,
+      "image_alt" -> imageAlt,
+      "meta_tags" -> metaTags,
       "theme_props" -> themeProps.asJava,
       "toc" -> toc.map(_.toJavaContext).asJava,
       "draft" -> Boolean.box(publicationStatus == PublicationStatus.Draft),

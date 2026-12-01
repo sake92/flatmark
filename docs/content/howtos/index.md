@@ -19,6 +19,7 @@ set howtos = [
     { "label": "Use Sass stylesheets", "url": "/howtos/sass.html" },
     { "label": "Find broken links and images", "url": "/howtos/check-links.html" },
     { "label": "Tag pages and list them by tag", "url": "/howtos/tags.html" },
+    { "label": "Add social preview images", "url": "/howtos/social-previews.html" },
     { "label": "Troubleshoot templates and tables of contents", "url": "/howtos/gotchas.html" }
 ]
 %}
