@@ -36,30 +36,32 @@ The command prints the installed Flatmark version.
 
 ## Create the site
 
-Create a folder named `my-site`, then create a `content` folder inside it:
+Create a new site in a folder named `my-site`:
 
 ```shell
-mkdir -p my-site/content
+flatmark init -i my-site
 cd my-site
 ```
 
-Create `content/index.md` with this content:
+Flatmark creates `content/index.md` with this content:
 
 ```markdown
 ---
 title: Home
-description: My first Flatmark site
+description: Home page
 ---
 
 # Hello, Flatmark!
 
-This page was generated from Markdown.
+Edit `content/index.md` and save to see your changes.
 ```
 
 Your site now has this structure:
 
 ```text
 my-site/
+├── .gitignore
+├── _config.yaml
 └── content/
     └── index.md
 ```
@@ -74,6 +76,9 @@ flatmark serve
 
 The first run may download the default theme and a compatible headless Chrome runtime. When the server reports that it
 has started, open <http://localhost:5555>. You will see the heading and paragraph from `content/index.md`.
+
+`_config.yaml` holds site settings such as the name and description. See the
+[configuration reference](/reference/configuration.html) for all options.
 
 Change the heading in `content/index.md` and save the file. Flatmark rebuilds the site and reloads the page in your
 browser.

@@ -17,11 +17,18 @@ The default command is `build`.
 
 | Command | Description |
 |---|---|
+| `init` | Create a minimal site (`_config.yaml`, `content/index.md`, `.gitignore`) in the `--input` folder. The folder must be new or empty; a `.git` folder is allowed. |
 | `build` | Generate the site and exit. |
 | `serve` | Generate the site, serve `_site/`, watch source files, and reload connected browsers after changes. |
 | `version` | Print the version and exit. |
 
 Unknown commands exit with status 1.
+
+To create a site in a new folder:
+
+```shell
+flatmark init -i my-site
+```
 
 ## Options
 
@@ -45,5 +52,5 @@ Unknown commands exit with status 1.
 
 ## Exit behavior
 
-`build` exits with status 1 when generation fails. `serve` remains active until interrupted and stops its HTTP and
+`init` exits with status 1 when the target folder is not empty. `build` exits with status 1 when generation fails. `serve` remains active until interrupted and stops its HTTP and
 server-side-rendering servers during shutdown.

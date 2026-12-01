@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory
 import io.undertow.Undertow
 import io.undertow.server.handlers.resource.{PathResourceManager, ResourceHandler}
 import io.undertow.Handlers
+import ba.sake.flatmark.SiteInitializer
 import ba.sake.flatmark.generation.FlatmarkGenerator
 import ba.sake.flatmark.ssr.WebDriverHolder
 import ba.sake.sharaf.*
@@ -18,6 +19,21 @@ import io.undertow.server.handlers.BlockingHandler
 
 class FlatmarkCli(siteRootFolder: os.Path, host: String, port: Int, useCache: Boolean, updateTheme: Boolean) {
   private val logger = LoggerFactory.getLogger(getClass.getName)
+
+  def init(): Unit =
+    SiteInitializer.init(siteRootFolder) match {
+      case Left(error) =>
+        logger.error(error)
+        System.exit(1)
+      case Right(files) =>
+        println(s"Created a Flatmark site in ${siteRootFolder}:")
+        files.foreach(f => println(s"  ${f.relativeTo(siteRootFolder)}"))
+        val cdHint =
+          if siteRootFolder == os.pwd then ""
+          else if siteRootFolder.startsWith(os.pwd) then s"cd ${siteRootFolder.relativeTo(os.pwd)} && "
+          else s"cd ${siteRootFolder} && "
+        println(s"\nNext: ${cdHint}flatmark serve")
+    }
 
   def build(): Unit = {
     logger.info("Flatmark build started")

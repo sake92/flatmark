@@ -46,8 +46,10 @@ object Main {
         cli.build()
       case "serve" =>
         cli.serve()
+      case "init" =>
+        cli.init()
       case _ =>
-        println(s"Unknown command: $command. Use 'build' or 'serve'.")
+        println(s"Unknown command: $command. Use 'init', 'build' or 'serve'.")
         System.exit(1)
     }
   }
