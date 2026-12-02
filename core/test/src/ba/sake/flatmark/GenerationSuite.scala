@@ -213,6 +213,24 @@ class GenerationSuite extends munit.FunSuite {
   private def meta(document: org.jsoup.nodes.Document, property: String): String =
     document.select(s"""meta[property="${property}"]""").attr("content")
 
+  test("base_url is added to root-relative URLs but not to protocol-relative ones") {
+    val siteRoot = site("base_url: https://example.com/docs\ntheme:\n  enabled: false\nsearch:\n  enabled: false\n")
+    writeLayouts(
+      siteRoot,
+      page = """<!doctype html><html><head><script src="//cdn.example.org/lib.js"></script>
+        |<link rel="stylesheet" href="/styles/main.css"></head><body>{{ page.content }}</body></html>""".stripMargin
+    )
+    os.write(siteRoot / "content/index.md", "# Home", createFolders = true)
+    os.write(siteRoot / "content/page.md", "[about](/about.html) [cdn](//cdn.example.org/x.png)")
+
+    assert(generate(siteRoot))
+    val html = os.read(siteRoot / "_site/page.html")
+    assert(html.contains("""src="//cdn.example.org/lib.js""""), html)
+    assert(html.contains("""href="//cdn.example.org/x.png""""), html)
+    assert(html.contains("""href="https://example.com/docs/styles/main.css""""), html)
+    assert(html.contains("""href="https://example.com/docs/about.html""""), html)
+  }
+
   private def site(config: String = "theme:\n  enabled: false\nsearch:\n  enabled: false\n"): os.Path = {
     val root = os.temp.dir(prefix = "flatmark-generation-")
     os.write(root / "_config.yaml", config)

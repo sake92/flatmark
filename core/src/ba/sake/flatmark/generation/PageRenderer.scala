@@ -220,7 +220,8 @@ private[generation] final class PageRenderer(
     val document = Jsoup.parse(templateHandler.render(context.page.layout, context.toJavaContext, locale))
     context.site.baseUrl.foreach { baseUrl =>
       UrlAttributes.foreach { attribute =>
-        document.select(s"""[${attribute}^="/"]""").forEach { element =>
+        // root-relative only: "//host/x" is protocol-relative and already points at another host
+        document.select(s"""[${attribute}^="/"]:not([${attribute}^="//"])""").forEach { element =>
           element.attr(attribute, baseUrl + element.attr(attribute))
         }
       }
