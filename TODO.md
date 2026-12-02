@@ -2,12 +2,6 @@
 
 Ordered by developer-experience impact for site authors: getting started, the edit-preview loop, and catching mistakes come first; output and content features follow.
 
-## Bugs
-
-- `PageRenderer` prefixes `base_url` to every attribute starting with `/`, which breaks protocol-relative URLs like `//cdn.example.com/x.js`.
-- `_layouts/` and `_includes/` share one template namespace: `{% include "tags.html" %}` picks up the `tags.html` layout instead of `_includes/tags.html`. Resolve includes from `_includes/` first, or document the clash.
-- Jinjava nested interpretation re-renders `{{ ... }}`/`{% ... %}` found in printed values such as `page.content`, so docs need the `{{ '{{' }}` escaping trick and the tags how-to logs an `extends` cycle warning. A one-line fix (`withNestedInterpretationEnabled(false)`) is in commit `0953af5` on `feat/importers`.
-
 ## Maintenance
 
 - Replace `sharaf-undertow` and `undertow-core` with `sharaf-potateh` (SSR server, dev server, swebserver).
