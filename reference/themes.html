@@ -138,6 +138,7 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
      </table>
      <h2 id="site-overrides">Site overrides<a href="#site-overrides" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <p>Site-level <code>_layouts/</code> and <code>_includes/</code> are searched before their theme counterparts. A site layout or include with the same relative path therefore overrides the theme file.</p>
+     <p><code>{% include %}</code> and <code>{% extends %}</code> look up a name in this order: site <code>_includes/</code>, site <code>_layouts/</code>, theme <code>_includes/</code>, theme <code>_layouts/</code>. An include therefore wins over a layout with the same name. To pick one explicitly, use its folder in the path, for example <code>{% include "_includes/tags.html" %}</code> or <code>{% extends "_layouts/base.html" %}</code>.</p>
      <p>Theme static assets are copied first and site <code>static/</code> assets second. A site asset replaces a theme asset at the same output path.</p>
     </div>
     <aside aria-label="On this page">
