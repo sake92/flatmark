@@ -138,8 +138,8 @@ and a `data-reason` attribute. It is only added to pages with the `html` extensi
 and `page.unpublished_reason` to mark these pages themselves; see the [template context](/reference/template-context.html).
 
 A scheduled page is published by the first `flatmark build` that runs after its `publish_date`; Flatmark does not
-rebuild the site on its own. `flatmark serve` writes to the same `_site/` folder as `build`, so run `flatmark build`
-before deploying `_site/`.
+rebuild the site on its own. `flatmark serve` writes its preview to `_preview/`, never to `_site/`, so drafts can't be
+deployed by accident.
 
 If an `index.md` or `index.html` is unpublished, `build` also omits it, so its category is not present in the template
 context.

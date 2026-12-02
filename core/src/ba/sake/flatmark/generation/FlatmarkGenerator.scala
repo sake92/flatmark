@@ -66,7 +66,7 @@ final class FlatmarkGenerator(
     )
 
     try
-      TransactionalSiteOutput.publish(siteRootFolder) { outputFolder =>
+      TransactionalSiteOutput.publish(siteRootFolder, mode.outputFolderName) { outputFolder =>
         val templateHandler =
           FlatmarkTemplateHandler(templateClassLoader, siteRootFolder, themeFolder, markdownRenderer)
         val renderer = PageRenderer(

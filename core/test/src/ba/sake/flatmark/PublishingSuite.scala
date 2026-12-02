@@ -69,29 +69,40 @@ class PublishingSuite extends munit.FunSuite {
 
     assert(generate(siteRoot, GenerationMode.Preview))
 
-    val draft = os.read(siteRoot / "_site/blog/draft.html")
+    val draft = os.read(siteRoot / "_preview/blog/draft.html")
     assert(draft.contains("flatmark-unpublished-banner"))
     assert(draft.contains("""data-reason="draft""""))
     assert(draft.contains("status=draft:true:draft"))
 
-    val scheduled = os.read(siteRoot / "_site/blog/scheduled.html")
+    val scheduled = os.read(siteRoot / "_preview/blog/scheduled.html")
     assert(scheduled.contains("flatmark-unpublished-banner"))
     assert(scheduled.contains("""data-reason="scheduled""""))
     assert(scheduled.contains("2030-01-01 10:00"))
     assert(scheduled.contains("status=scheduled:false:scheduled"))
 
-    val published = os.read(siteRoot / "_site/blog/published.html")
+    val published = os.read(siteRoot / "_preview/blog/published.html")
     assert(!published.contains("flatmark-unpublished-banner"))
     assert(published.contains("status=published:false:"))
 
-    val index = os.read(siteRoot / "_site/blog/index.html")
+    val index = os.read(siteRoot / "_preview/blog/index.html")
     assert(index.contains("""data-total="3""""))
-    val allIndexPages = Seq("index.html", "index-2.html", "index-3.html").map(p => os.read(siteRoot / "_site/blog" / p))
+    val allIndexPages =
+      Seq("index.html", "index-2.html", "index-3.html").map(p => os.read(siteRoot / "_preview/blog" / p))
     assert(allIndexPages.exists(_.contains("Draft post [draft]")))
     assert(allIndexPages.exists(_.contains("Scheduled post [scheduled]")))
 
-    val entries = os.read(siteRoot / "_site/search/entries.json")
+    val entries = os.read(siteRoot / "_preview/search/entries.json")
     assert(entries.contains("Draft post"))
+  }
+
+  test("preview writes to _preview/ and never touches the deployable _site/") {
+    val siteRoot = blogSite()
+    assert(generate(siteRoot, GenerationMode.Build))
+    assert(generate(siteRoot, GenerationMode.Preview))
+
+    assert(os.exists(siteRoot / "_preview/blog/draft.html"))
+    assert(!os.exists(siteRoot / "_site/blog/draft.html"))
+    assert(os.exists(siteRoot / "_site/blog/published.html"))
   }
 
   test("a draft index page removes its category in build") {
@@ -109,7 +120,7 @@ class PublishingSuite extends munit.FunSuite {
     os.write(siteRoot / "_layouts/feed.html", "<feed>{{ page.title }}</feed>")
 
     assert(generate(siteRoot, GenerationMode.Preview))
-    assert(!os.read(siteRoot / "_site/feed.xml").contains("flatmark-unpublished-banner"))
+    assert(!os.read(siteRoot / "_preview/feed.xml").contains("flatmark-unpublished-banner"))
   }
 
   private def blogSite(blogIndexFrontMatter: String = ""): os.Path = {

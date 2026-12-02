@@ -33,6 +33,7 @@ object SiteInitializer {
             |""".stripMargin,
         siteRoot / ".gitignore" ->
           """_site/
+            |_preview/
             |.flatmark-cache/
             |""".stripMargin
       )

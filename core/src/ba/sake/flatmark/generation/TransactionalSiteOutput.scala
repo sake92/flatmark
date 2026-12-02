@@ -4,12 +4,13 @@ import java.util.UUID
 import scala.util.control.NonFatal
 
 private[generation] object TransactionalSiteOutput {
-  def publish(siteRootFolder: os.Path)(build: os.Path => Unit): Unit = {
-    val outputFolder = siteRootFolder / "_site"
+  def publish(siteRootFolder: os.Path, outputFolderName: String)(build: os.Path => Unit): Unit = {
+    val outputFolder = siteRootFolder / outputFolderName
     val buildsFolder = siteRootFolder / ".flatmark-cache" / "builds"
     val id = UUID.randomUUID().toString
-    val stagingFolder = buildsFolder / s"site-${id}"
-    val backupFolder = buildsFolder / "previous-site"
+    val folderSuffix = outputFolderName.stripPrefix("_")
+    val stagingFolder = buildsFolder / s"${folderSuffix}-${id}"
+    val backupFolder = buildsFolder / s"previous-${folderSuffix}"
     os.makeDir.all(buildsFolder)
     recoverInterruptedPublish(outputFolder, backupFolder)
     os.makeDir.all(stagingFolder)

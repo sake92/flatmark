@@ -83,7 +83,9 @@ class FlatmarkCli(
       Seq(siteRootFolder),
       changed => {
         val relevantFiles = changed.filterNot(p =>
-          p.startsWith(siteRootFolder / ".flatmark-cache") || p.startsWith(siteRootFolder / "_site")
+          p.startsWith(siteRootFolder / ".flatmark-cache") ||
+            p.startsWith(siteRootFolder / GenerationMode.Build.outputFolderName) ||
+            p.startsWith(siteRootFolder / GenerationMode.Preview.outputFolderName)
         )
         if relevantFiles.nonEmpty then {
           logger.info(s"Detected changes, regenerating...")
@@ -103,10 +105,10 @@ class FlatmarkCli(
 
   private def startFlatmarkServer(): Undertow = {
     logger.debug("Flatmark server starting...")
-    val generatedSiteFolder = siteRootFolder / "_site"
+    val generatedSiteFolder = siteRootFolder / GenerationMode.Preview.outputFolderName
     if !os.exists(generatedSiteFolder) then os.makeDir(generatedSiteFolder)
     val notFoundHandler = SharafUndertowHandler(SharafHandler.routes(Routes { case GET -> notFoundPath =>
-      // TODO use 404.html from _site if exists
+      // TODO use 404.html from the preview folder if exists
       Response
         .withBody(s"404 Not Found: ${notFoundPath.segments.mkString("/")}")
         .withStatus(sttp.model.StatusCode.NotFound)

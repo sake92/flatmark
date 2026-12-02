@@ -18,10 +18,12 @@ description: Flatmark site folders and routing conventions
 | `_i18n/` | Resource bundles used by Jinja. |
 | `_sass/` | Sass sources compiled to `_site/styles/`; requires a `sass` executable. |
 | `_themes/` | Local themes. |
-| `_site/` | Generated site output. |
+| `_site/` | Generated site output from `build`; this is what you deploy. |
+| `_preview/` | Preview output from `serve`, including drafts and scheduled pages. Never deploy it. |
 | `.flatmark-cache/` | Downloaded themes, rendered-fragment cache, and transactional build data. |
 
-`_site/` and `.flatmark-cache/` are generated and disposable. A failed build preserves the previous successful `_site/`.
+`_site/`, `_preview/` and `.flatmark-cache/` are generated and disposable. A failed build preserves the previous
+successful output.
 
 ## Content and routes
 
