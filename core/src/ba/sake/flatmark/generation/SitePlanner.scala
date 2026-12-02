@@ -46,6 +46,14 @@ private[generation] final class SitePlan private[generation] (
   private val usedTagsByLanguage: Map[String, Set[String]] =
     contentFiles.groupMapReduce(file => route(file).language.toLanguageTag)(file => pageConfig(file).tags.toSet)(_ ++ _)
 
+  // number of non-index content pages per (language tag, tag key)
+  private val tagCounts: Map[(String, String), Int] =
+    contentFiles
+      .flatMap(file => pageConfig(file).tags.distinct.map(key => route(file).language.toLanguageTag -> key))
+      .groupMapReduce(identity)(_ => 1)(_ + _)
+
+  def tagCount(language: Locale, key: String): Int = tagCounts.getOrElse(language.toLanguageTag -> key, 0)
+
   def hasTaggedContent(language: Locale): Boolean =
     usedTagsByLanguage.get(language.toLanguageTag).exists(_.nonEmpty)
 
@@ -93,6 +101,7 @@ private[generation] final class SitePlan private[generation] (
         config.map(_.label).getOrElse(key),
         config.map(_.description).getOrElse(""),
         tagUrl(language, key, tagPagesEnabled),
+        tagCount(language, key),
         contentByTag.getOrElse(key, Seq.empty)
       )
     })

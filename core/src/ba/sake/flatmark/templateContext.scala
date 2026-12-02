@@ -96,6 +96,7 @@ case class TagContext(
     label: String,
     description: String,
     url: Option[String],
+    count: Int, // number of tagged pages; unlike `items`, available on every page
     items: Seq[PageContext]
 ) {
   def toJavaContext: ju.Map[String, Object] =
@@ -104,6 +105,7 @@ case class TagContext(
       "label" -> label,
       "description" -> description,
       "url" -> url.orNull,
+      "count" -> Int.box(count),
       "items" -> items.map(_.toJavaContext).asJava
     ).asJava
 }

@@ -157,6 +157,20 @@ class TagsSuite extends munit.FunSuite {
     assert(os.exists(siteRoot / "_preview/tags/secret.html"))
   }
 
+  test("tag.count is available on every page, unlike tag.items") {
+    val siteRoot = blogSite()
+    os.write.over(
+      siteRoot / "_layouts/page.html",
+      """<html><body>{% for key, tag in site.tags.items() %}<span class="count">{{ key }}={{ tag.count }}/{{ tag.items | length }}</span>{% endfor %}</body></html>"""
+    )
+
+    assert(generate(siteRoot))
+    val post = os.read(siteRoot / "_site/blog/first.html")
+    assert(post.contains("scala=2/0"), post)
+    assert(post.contains("misc=1/0"), post)
+    assert(post.contains("unused=0/0"), post)
+  }
+
   private def blogSite(): os.Path = {
     val root = os.temp.dir(prefix = "flatmark-tags-")
     os.write(root / "_config.yaml", baseConfig)

@@ -53,7 +53,8 @@ pages in the current language, sorted by key.
 | `label` | string | Configured label, or the key for an unconfigured tag. |
 | `description` | string | Configured description, or empty. |
 | `url` | string or null | URL of the generated tag page in the current language; null when no tag page is generated. |
-| `items` | list of page objects | Non-index pages in the current language with this tag, newest `publish_date` first. Empty while ordinary content pages are rendered. |
+| `count` | integer | Number of non-index pages in the current language with this tag. Available on every page, so use it for tag clouds and sidebars. |
+| `items` | list of page objects | Non-index pages in the current language with this tag, newest `publish_date` first. Empty while ordinary content pages are rendered; use `count` there. |
 
 A tag page is generated only when a `tag.html` layout exists and the tag has at least one page in that language. See
 [Tag pages](/howtos/tags.html).
