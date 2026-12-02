@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Show an image and summary when pages are shared on social networks">
+  <title>Add social preview images | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/howtos/social-previews.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Add social preview images">
+  <meta property="og:description" content="Show an image and summary when pages are shared on social networks">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/howtos/social-previews.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Add social preview images">
+  <meta name="twitter:description" content="Show an image and summary when pages are shared on social networks">
+  <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.conditional.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://sake92.github.io/flatmark/styles/default.css">
+ </head>
+ <body>
+  <header class="pico container">
+   <nav aria-label="Main navigation">
+    <a href="https://sake92.github.io/flatmark/">Flatmark Docs</a>
+    <div>
+     <a href="https://sake92.github.io/flatmark/tutorials">Tutorials</a> <a href="https://sake92.github.io/flatmark/howtos">How-to guides</a> <a href="https://sake92.github.io/flatmark/reference">Reference</a> <a href="https://sake92.github.io/flatmark/explanation">Explanation</a>
+    </div>
+    <form action="https://sake92.github.io/flatmark/search/results.html" method="get" role="search">
+     <input name="q" type="search" placeholder="Search" aria-label="Search this site">
+    </form>
+   </nav>
+  </header>
+  <script>
+for (const link of document.querySelectorAll('body > header > nav > div > a')) {
+    const path = new URL(link.href).pathname.replace(/\/$/, '');
+    const current = window.location.pathname;
+    if (current === path || current.startsWith(path + '/')) link.setAttribute('aria-current', 'page');
+}
+</script>
+  <main class="pico container">
+   <div>
+    <div class="content">
+     <h1 id="add-social-preview-images">Add social preview images<a href="#add-social-preview-images" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h1>
+     <p>Social networks and chat apps read Open Graph and Twitter card tags to build link previews. These tags need absolute URLs, so set <code>base_url</code> in <code>_config.yaml</code> first. You can add a default image for the whole site in the same file:</p>
+     <pre><code class="language-yaml hljs" data-highlighted="yes"><span class="hljs-attr">base_url:</span> <span class="hljs-string">https://example.com</span>
+<span class="hljs-attr">image:</span> <span class="hljs-string">images/social-card.png</span>
+<span class="hljs-attr">image_alt:</span> <span class="hljs-string">Example</span> <span class="hljs-string">site</span> <span class="hljs-string">logo</span>
+</code></pre>
+     <p>Put the image in your site's <code>static/</code> folder, for example <code>static/images/social-card.png</code>.</p>
+     <p>To give one page its own image, set <code>image</code> in its front matter. A relative path is resolved against the page URL, so this image can sit next to the post:</p>
+     <pre><code class="language-yaml hljs" data-highlighted="yes"><span class="hljs-meta">---</span>
+<span class="hljs-attr">title:</span> <span class="hljs-string">My</span> <span class="hljs-string">first</span> <span class="hljs-string">post</span>
+<span class="hljs-attr">description:</span> <span class="hljs-string">What</span> <span class="hljs-string">I</span> <span class="hljs-string">learned</span> <span class="hljs-string">this</span> <span class="hljs-string">week</span>
+<span class="hljs-attr">image:</span> <span class="hljs-string">cover.png</span>
+<span class="hljs-attr">image_alt:</span> <span class="hljs-string">A</span> <span class="hljs-string">laptop</span> <span class="hljs-string">on</span> <span class="hljs-string">a</span> <span class="hljs-string">desk</span>
+<span class="hljs-meta">---
+</span></code></pre>
+     <p>Build the site. In templates, <code>page.image</code> now holds the absolute image URL.</p>
+     <p>If your theme does not output preview tags yet, add <code>page.meta_tags</code> to the <code>&lt;head&gt;</code> of its layouts:</p>
+     <pre><code class="language-html hljs language-xml" data-highlighted="yes">
+<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>{{ page.title }}<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+  {{ page.meta_tags }}
+<span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+
+</code></pre>
+     <p><code>page.meta_tags</code> writes the canonical link and the <code>og:*</code> and <code>twitter:*</code> tags. The <a href="https://sake92.github.io/flatmark/reference/template-context.html">template context reference</a> lists each tag and when it is written.</p>
+     <p>Without <code>base_url</code>, image URLs stay root-relative and Flatmark logs a warning. Social networks ignore such images.</p>
+    </div>
+    <aside aria-label="On this page">
+     <details open>
+      <summary>On this page</summary>
+      <nav aria-label="Table of contents">
+       <ul>
+        <li><a href="#add-social-preview-images">Add social preview images</a></li>
+       </ul>
+      </nav>
+     </details>
+    </aside>
+   </div>
+  </main>
+  <footer class="pico container">Flatmark Docs</footer>
+  <script>
+if (window.matchMedia('(max-width: 850px)').matches) {
+    document.querySelectorAll('body > main > div > aside > details').forEach(details => { details.open = false; });
+}
+</script>
+  <script src="https://sake92.github.io/flatmark/scripts/code-copy.js"></script>
+ </body>
+</html>

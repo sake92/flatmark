@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Generate Atom and RSS feeds for your site, languages and categories">
+  <title>Publish Atom and RSS feeds | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/howtos/feeds.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Publish Atom and RSS feeds">
+  <meta property="og:description" content="Generate Atom and RSS feeds for your site, languages and categories">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/howtos/feeds.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Publish Atom and RSS feeds">
+  <meta name="twitter:description" content="Generate Atom and RSS feeds for your site, languages and categories">
+  <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.conditional.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://sake92.github.io/flatmark/styles/default.css">
+ </head>
+ <body>
+  <header class="pico container">
+   <nav aria-label="Main navigation">
+    <a href="https://sake92.github.io/flatmark/">Flatmark Docs</a>
+    <div>
+     <a href="https://sake92.github.io/flatmark/tutorials">Tutorials</a> <a href="https://sake92.github.io/flatmark/howtos">How-to guides</a> <a href="https://sake92.github.io/flatmark/reference">Reference</a> <a href="https://sake92.github.io/flatmark/explanation">Explanation</a>
+    </div>
+    <form action="https://sake92.github.io/flatmark/search/results.html" method="get" role="search">
+     <input name="q" type="search" placeholder="Search" aria-label="Search this site">
+    </form>
+   </nav>
+  </header>
+  <script>
+for (const link of document.querySelectorAll('body > header > nav > div > a')) {
+    const path = new URL(link.href).pathname.replace(/\/$/, '');
+    const current = window.location.pathname;
+    if (current === path || current.startsWith(path + '/')) link.setAttribute('aria-current', 'page');
+}
+</script>
+  <main class="pico container">
+   <div>
+    <div class="content">
+     <h1 id="publish-atom-and-rss-feeds">Publish Atom and RSS feeds<a href="#publish-atom-and-rss-feeds" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h1>
+     <p>Feeds are off by default. Turn them on with <code>feed.enabled: true</code>. They need absolute URLs, so also set an absolute <code>base_url</code> in <code>_config.yaml</code>:</p>
+     <pre><code class="language-yaml hljs" data-highlighted="yes"><span class="hljs-attr">base_url:</span> <span class="hljs-string">https://example.com</span>
+<span class="hljs-attr">timezone:</span> <span class="hljs-string">Europe/Sarajevo</span>
+
+<span class="hljs-attr">categories:</span>
+  <span class="hljs-attr">blog:</span>
+    <span class="hljs-attr">label:</span> <span class="hljs-string">Blog</span>
+
+<span class="hljs-attr">feed:</span>
+  <span class="hljs-attr">enabled:</span> <span class="hljs-literal">true</span>
+  <span class="hljs-attr">limit:</span> <span class="hljs-number">20</span>
+  <span class="hljs-attr">full_content:</span> <span class="hljs-literal">false</span>
+  <span class="hljs-attr">categories:</span> <span class="hljs-literal">true</span>
+</code></pre>
+     <p>You can also leave <code>base_url</code> out and set the <code>FLATMARK_BASE_URL</code> environment variable when building. Without either, Flatmark generates no feeds and logs a warning.</p>
+     <p>Give every post a <code>publish_date</code>. Feeds include only category pages that have one, newest first:</p>
+     <pre><code class="language-yaml hljs" data-highlighted="yes"><span class="hljs-meta">---</span>
+<span class="hljs-attr">title:</span> <span class="hljs-string">My</span> <span class="hljs-string">first</span> <span class="hljs-string">post</span>
+<span class="hljs-attr">description:</span> <span class="hljs-string">Shown</span> <span class="hljs-string">as</span> <span class="hljs-string">the</span> <span class="hljs-string">feed</span> <span class="hljs-string">item</span> <span class="hljs-string">summary</span>
+<span class="hljs-attr">publish_date:</span> <span class="hljs-number">2025-01-01 </span><span class="hljs-number">11</span><span class="hljs-string">:11</span>
+<span class="hljs-meta">---
+</span></code></pre>
+     <p>Build the site:</p>
+     <pre><code class="language-shell hljs" data-highlighted="yes">flatmark build
+</code></pre>
+     <p>Flatmark writes these files:</p>
+     <table>
+      <thead>
+       <tr>
+        <th>File</th>
+        <th>Contents</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td><code>_site/feed.xml</code> (Atom), <code>_site/rss.xml</code> (RSS 2.0)</td>
+        <td>Posts from all categories in the default language</td>
+       </tr>
+       <tr>
+        <td><code>_site/&lt;category&gt;/feed.xml</code>, <code>_site/&lt;category&gt;/rss.xml</code></td>
+        <td>Posts from one category</td>
+       </tr>
+       <tr>
+        <td><code>_site/&lt;lang&gt;/feed.xml</code>, <code>_site/&lt;lang&gt;/rss.xml</code></td>
+        <td>Posts in a translation language</td>
+       </tr>
+       <tr>
+        <td><code>_site/&lt;lang&gt;/&lt;category&gt;/feed.xml</code>, <code>_site/&lt;lang&gt;/&lt;category&gt;/rss.xml</code></td>
+        <td>Posts from one category in a translation</td>
+       </tr>
+      </tbody>
+     </table>
+     <p>Each item has a title, an absolute link, the publish date with the site time zone offset, and a summary. The summary is the page's <code>description</code> or, when that is empty, the beginning of the page text. Set <code>feed.full_content: true</code> to include the full rendered HTML too. To skip per-category feeds, set <code>feed.categories: false</code>.</p>
+     <h2 id="advertise-the-feeds-in-your-theme">Advertise the feeds in your theme<a href="#advertise-the-feeds-in-your-theme" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Feed URLs are available as <code>site.feed</code> and <code>site.categories.&lt;key&gt;.feed</code>. To let browsers and feed readers find them, add links like these to your layout's <code>&lt;head&gt;</code>:</p>
+     <pre><code class="language-html hljs language-xml" data-highlighted="yes">
+{% if site.feed.enabled %}
+<span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">"alternate"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"application/atom+xml"</span> <span class="hljs-attr">title</span>=<span class="hljs-string">"{{ site.name }}"</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"{{ site.feed.atom_url }}"</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">"alternate"</span> <span class="hljs-attr">type</span>=<span class="hljs-string">"application/rss+xml"</span> <span class="hljs-attr">title</span>=<span class="hljs-string">"{{ site.name }}"</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"{{ site.feed.rss_url }}"</span>&gt;</span>
+{% endif %}
+
+</code></pre>
+     <p>See the <a href="https://sake92.github.io/flatmark/reference/template-context.html">template context reference</a> for all fields.</p>
+    </div>
+    <aside aria-label="On this page">
+     <details open>
+      <summary>On this page</summary>
+      <nav aria-label="Table of contents">
+       <ul>
+        <li><a href="#publish-atom-and-rss-feeds">Publish Atom and RSS feeds</a>
+         <ul>
+          <li><a href="#advertise-the-feeds-in-your-theme">Advertise the feeds in your theme</a></li>
+         </ul></li>
+       </ul>
+      </nav>
+     </details>
+    </aside>
+   </div>
+  </main>
+  <footer class="pico container">Flatmark Docs</footer>
+  <script>
+if (window.matchMedia('(max-width: 850px)').matches) {
+    document.querySelectorAll('body > main > div > aside > details').forEach(details => { details.open = false; });
+}
+</script>
+  <script src="https://sake92.github.io/flatmark/scripts/code-copy.js"></script>
+ </body>
+</html>

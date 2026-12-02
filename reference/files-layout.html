@@ -6,6 +6,16 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Flatmark site folders and routing conventions">
   <title>File layout | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/reference/files-layout.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="File layout">
+  <meta property="og:description" content="Flatmark site folders and routing conventions">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/reference/files-layout.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="File layout">
+  <meta name="twitter:description" content="Flatmark site folders and routing conventions">
   <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
@@ -78,7 +88,7 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
        </tr>
        <tr>
         <td><code>_sass/</code></td>
-        <td>Sass sources compiled to <code>_site/styles/</code>; requires a <code>sass</code> executable.</td>
+        <td>Sass sources compiled to <code>_site/styles/</code>; requires a <code>sass</code> executable. See <a href="https://sake92.github.io/flatmark/howtos/sass.html">Use Sass stylesheets</a>.</td>
        </tr>
        <tr>
         <td><code>_themes/</code></td>
@@ -86,7 +96,11 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
        </tr>
        <tr>
         <td><code>_site/</code></td>
-        <td>Generated site output.</td>
+        <td>Generated site output from <code>build</code>; this is what you deploy.</td>
+       </tr>
+       <tr>
+        <td><code>_preview/</code></td>
+        <td>Preview output from <code>serve</code>, including drafts and scheduled pages. Never deploy it.</td>
        </tr>
        <tr>
         <td><code>.flatmark-cache/</code></td>
@@ -94,7 +108,7 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
        </tr>
       </tbody>
      </table>
-     <p><code>_site/</code> and <code>.flatmark-cache/</code> are generated and disposable. A failed build preserves the previous successful <code>_site/</code>.</p>
+     <p><code>_site/</code>, <code>_preview/</code> and <code>.flatmark-cache/</code> are generated and disposable. A failed build preserves the previous successful output.</p>
      <h2 id="content-and-routes">Content and routes<a href="#content-and-routes" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <p>The path below <code>content/</code> determines the generated file path:</p>
      <pre><code class="language-text hljs language-plaintext" data-highlighted="yes">content/index.md          -&gt; _site/index.html          -&gt; /
@@ -107,6 +121,43 @@ content/blog/first.md     -&gt; _site/blog/first.html     -&gt; /blog/first.html
      <h2 id="index-pages-and-categories">Index pages and categories<a href="#index-pages-and-categories" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <p>Files named <code>index.md</code> or <code>index.html</code> use <code>index.html</code> as their default layout and receive a <code>paginator</code> context. Other content files use <code>page.html</code> by default.</p>
      <p>A first-level folder acts as a category when the same key is declared in <code>_config.yaml</code>. Its index receives the category's non-index content items. See <a href="https://sake92.github.io/flatmark/reference/template-context.html">Template context</a> for the available values.</p>
+     <h2 id="generated-pages">Generated pages<a href="#generated-pages" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Flatmark generates some pages from layouts without a source file in <code>content/</code>. Each is generated only when its layout exists in the site's or theme's <code>_layouts/</code>, and a content file that produces the same output path takes precedence.</p>
+     <table>
+      <thead>
+       <tr>
+        <th>Layout</th>
+        <th>Output</th>
+        <th>Generated when</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td><code>search-results.html</code></td>
+        <td><code>_site/search/results.html</code></td>
+        <td><code>search.enabled</code> is <code>true</code>.</td>
+       </tr>
+       <tr>
+        <td><code>tag.html</code></td>
+        <td><code>_site/tags/&lt;tag&gt;.html</code></td>
+        <td>For each tag used by at least one page of the language.</td>
+       </tr>
+       <tr>
+        <td><code>tags.html</code></td>
+        <td><code>_site/tags/index.html</code></td>
+        <td>For each language that has tagged pages.</td>
+       </tr>
+      </tbody>
+     </table>
+     <p>Tag pages for a translation language are written below its language folder, for example <code>_site/bs/tags/scala.html</code>. Only non-index pages count as tagged pages.</p>
+     <h2 id="feeds">Feeds<a href="#feeds" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>When feeds are enabled and <code>base_url</code> is absolute, each feed is written next to the index of the section it describes. <code>feed.xml</code> is Atom 1.0 and <code>rss.xml</code> is RSS 2.0:</p>
+     <pre><code class="language-text hljs language-plaintext" data-highlighted="yes">_site/feed.xml, _site/rss.xml                 -&gt; default language: items from all categories
+_site/blog/feed.xml, _site/blog/rss.xml       -&gt; category "blog" in the default language
+_site/bs/feed.xml, _site/bs/rss.xml           -&gt; translation "bs": items from all its categories
+_site/bs/blog/feed.xml, _site/bs/blog/rss.xml -&gt; category "blog" in translation "bs"
+</code></pre>
+     <p>Feed items are category pages with a <code>publish_date</code>, newest first. Category feeds exist only for categories whose index page exists in that language. A file at the same output path, for example <code>static/feed.xml</code>, takes precedence over the generated feed.</p>
      <h2 id="translations">Translations<a href="#translations" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <p>A first-level folder named with an ISO 639-1 two-letter language code is treated as a translation root:</p>
      <pre><code class="language-text hljs language-plaintext" data-highlighted="yes">content/
@@ -130,6 +181,8 @@ content/blog/first.md     -&gt; _site/blog/first.html     -&gt; /blog/first.html
           <li><a href="#site-root">Site root</a></li>
           <li><a href="#content-and-routes">Content and routes</a></li>
           <li><a href="#index-pages-and-categories">Index pages and categories</a></li>
+          <li><a href="#generated-pages">Generated pages</a></li>
+          <li><a href="#feeds">Feeds</a></li>
           <li><a href="#translations">Translations</a></li>
           <li><a href="#theme-overlay">Theme overlay</a></li>
          </ul></li>

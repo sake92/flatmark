@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Compile Sass from _sass/ into _site/styles/ and link it from a layout">
+  <title>Use Sass stylesheets | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/howtos/sass.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Use Sass stylesheets">
+  <meta property="og:description" content="Compile Sass from _sass/ into _site/styles/ and link it from a layout">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/howtos/sass.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Use Sass stylesheets">
+  <meta name="twitter:description" content="Compile Sass from _sass/ into _site/styles/ and link it from a layout">
+  <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.conditional.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://sake92.github.io/flatmark/styles/default.css">
+ </head>
+ <body>
+  <header class="pico container">
+   <nav aria-label="Main navigation">
+    <a href="https://sake92.github.io/flatmark/">Flatmark Docs</a>
+    <div>
+     <a href="https://sake92.github.io/flatmark/tutorials">Tutorials</a> <a href="https://sake92.github.io/flatmark/howtos">How-to guides</a> <a href="https://sake92.github.io/flatmark/reference">Reference</a> <a href="https://sake92.github.io/flatmark/explanation">Explanation</a>
+    </div>
+    <form action="https://sake92.github.io/flatmark/search/results.html" method="get" role="search">
+     <input name="q" type="search" placeholder="Search" aria-label="Search this site">
+    </form>
+   </nav>
+  </header>
+  <script>
+for (const link of document.querySelectorAll('body > header > nav > div > a')) {
+    const path = new URL(link.href).pathname.replace(/\/$/, '');
+    const current = window.location.pathname;
+    if (current === path || current.startsWith(path + '/')) link.setAttribute('aria-current', 'page');
+}
+</script>
+  <main class="pico container">
+   <div>
+    <div class="content">
+     <h1 id="use-sass-stylesheets">Use Sass stylesheets<a href="#use-sass-stylesheets" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h1>
+     <p>Flatmark compiles the site's <code>_sass/</code> folder with the external Dart Sass command-line tool. The compiled CSS lands in <code>_site/styles/</code>.</p>
+     <h2 id="install-the-sass-executable">Install the <code>sass</code> executable<a href="#install-the-sass-executable" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Flatmark does not bundle a Sass compiler. Install Dart Sass and make sure the <code>sass</code> command is on your <code>PATH</code>.</p>
+     <table>
+      <thead>
+       <tr>
+        <th>Platform</th>
+        <th>Command</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td>macOS / Linux (Homebrew)</td>
+        <td><code>brew install sass/sass/sass</code></td>
+       </tr>
+       <tr>
+        <td>Any platform with Node.js</td>
+        <td><code>npm install -g sass</code></td>
+       </tr>
+       <tr>
+        <td>Windows (Chocolatey)</td>
+        <td><code>choco install sass</code></td>
+       </tr>
+       <tr>
+        <td>Any platform</td>
+        <td>Download a standalone release from <a href="https://github.com/sass/dart-sass/releases">github.com/sass/dart-sass/releases</a> and add its folder to <code>PATH</code>.</td>
+       </tr>
+      </tbody>
+     </table>
+     <p>Check the installation:</p>
+     <pre><code class="language-shell hljs" data-highlighted="yes">sass --version
+</code></pre>
+     <p>On Windows, Flatmark searches <code>PATH</code> for <code>sass.exe</code>, <code>sass.cmd</code> (created by npm) and <code>sass.bat</code> (included in the standalone release), so any of the installation methods above works.</p>
+     <h2 id="lay-out-the-_sass-folder">Lay out the <code>_sass/</code> folder<a href="#lay-out-the-_sass-folder" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Put Sass sources in <code>_sass/</code> at the site root, next to <code>content/</code>:</p>
+     <pre><code class="language-text hljs language-plaintext" data-highlighted="yes">my-site/
+├── _config.yaml
+├── _layouts/
+│   └── page.html
+├── _sass/
+│   ├── _variables.scss        (partial, not compiled on its own)
+│   ├── base/
+│   │   └── _typography.scss   (partial)
+│   └── main.scss              (entry point -&gt; _site/styles/main.css)
+└── content/
+    └── index.md
+</code></pre>
+     <p>Each file whose name does <strong>not</strong> start with <code>_</code> is an entry point and produces its own CSS file. Files whose name starts with <code>_</code> are partials. They are compiled only when another file loads them with <code>@use</code> or <code>@forward</code>.</p>
+     <p>Both the SCSS (<code>.scss</code>) and indented (<code>.sass</code>) syntaxes work. Plain <code>.css</code> files in <code>_sass/</code> are also copied to <code>styles/</code>.</p>
+     <p>Example partials:</p>
+     <pre><code class="language-scss hljs" data-highlighted="yes"><span class="hljs-comment">// _sass/_variables.scss</span>
+<span class="hljs-variable">$brand</span>: <span class="hljs-number">#2a6f97</span>;
+<span class="hljs-variable">$max-width</span>: <span class="hljs-number">48rem</span>;
+</code></pre>
+     <pre><code class="language-scss hljs" data-highlighted="yes"><span class="hljs-comment">// _sass/base/_typography.scss</span>
+<span class="hljs-keyword">@use</span> <span class="hljs-string">"../variables"</span> as v;
+
+<span class="hljs-selector-tag">h1</span> { <span class="hljs-attribute">color</span>: v.<span class="hljs-variable">$brand</span>; }
+</code></pre>
+     <p>Example entry point:</p>
+     <pre><code class="language-scss hljs" data-highlighted="yes"><span class="hljs-comment">// _sass/main.scss</span>
+<span class="hljs-keyword">@use</span> <span class="hljs-string">"variables"</span> as v;
+<span class="hljs-keyword">@use</span> <span class="hljs-string">"base/typography"</span>;
+
+<span class="hljs-selector-tag">body</span> {
+  <span class="hljs-attribute">max-width</span>: v.<span class="hljs-variable">$max-width</span>;
+  <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> auto;
+
+  <span class="hljs-selector-tag">a</span> { <span class="hljs-attribute">color</span>: v.<span class="hljs-variable">$brand</span>; }
+}
+</code></pre>
+     <h2 id="build-the-site">Build the site<a href="#build-the-site" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <pre><code class="language-shell hljs" data-highlighted="yes">flatmark build
+</code></pre>
+     <p>Flatmark runs the equivalent of:</p>
+     <pre><code class="language-shell hljs" data-highlighted="yes">sass --no-source-map _sass:_site/styles
+</code></pre>
+     <p>The output mirrors the folder structure of <code>_sass/</code>. No source maps are written:</p>
+     <pre><code class="language-text hljs language-plaintext" data-highlighted="yes">_sass/main.scss        -&gt; _site/styles/main.css
+_sass/base/print.scss  -&gt; _site/styles/base/print.css
+</code></pre>
+     <p>If the site has no <code>_sass/</code> folder, Flatmark skips this step. In that case it does not need the <code>sass</code> executable.</p>
+     <h2 id="link-the-stylesheet-from-a-layout">Link the stylesheet from a layout<a href="#link-the-stylesheet-from-a-layout" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Reference the generated file with a root-relative URL in a layout or include, for example <code>_layouts/page.html</code> or a theme override of <code>base.html</code>:</p>
+     <pre><code class="language-html hljs language-xml" data-highlighted="yes">
+<span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-keyword">html</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">"en"</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">"UTF-8"</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>{{ page.title }}<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">"stylesheet"</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"/styles/main.css"</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+{{ page.content }}
+<span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+
+</code></pre>
+     <p>When <code>base_url</code> is set, Flatmark adds it to root-relative <code>href</code> values. With <code>base_url: /docs</code>, the link above becomes <code>/docs/styles/main.css</code>, so you do not need to add the prefix yourself.</p>
+     <h2 id="use-sass-with-a-theme">Use Sass with a theme<a href="#use-sass-with-a-theme" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Flatmark compiles only the <strong>site's</strong> <code>_sass/</code> folder. A theme's <code>_sass/</code> folder is not compiled. Themes ship ready-made CSS in their <code>static/</code> folder.</p>
+     <p>Files are written to <code>_site/</code> in this order:</p>
+     <ol>
+      <li>The theme's <code>static/</code> files.</li>
+      <li>The compiled <code>_sass/</code> output in <code>styles/</code>.</li>
+      <li>The site's <code>static/</code> files.</li>
+     </ol>
+     <p>A later step replaces files at the same path. A compiled <code>_sass/main.scss</code> therefore replaces a theme's <code>static/styles/main.css</code>. A site <code>static/styles/main.css</code> replaces the compiled one. To add your own styles next to the theme's styles, pick a name the theme does not use. Then link it from a site override of the theme layout.</p>
+     <h2 id="live-reload">Live reload<a href="#live-reload" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p><code>flatmark serve</code> writes its preview to <code>_preview/</code> instead of <code>_site/</code>, so the compiled CSS lands in <code>_preview/styles/</code>. It watches the whole site folder except <code>_site/</code>, <code>_preview/</code> and <code>.flatmark-cache/</code>. Saving a file in <code>_sass/</code> starts a full regeneration, which recompiles all Sass. Connected browsers reload after that.</p>
+     <h2 id="errors">Errors<a href="#errors" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>The build fails when:</p>
+     <ul>
+      <li>
+       <p><code>_sass/</code> exists but Flatmark cannot find the <code>sass</code> executable. The log says <code>Could not run the Sass compiler 'sass', needed because the site has a _sass/ folder. Install Dart Sass ...</code>.</p>
+      </li>
+      <li>
+       <p>Sass reports a compilation error. Flatmark logs the exit code and Sass's error output:</p>
+       <pre><code class="language-text hljs language-plaintext" data-highlighted="yes">SEVERE Error during site generation
+ba.sake.flatmark.FlatmarkException: Sass compilation failed with exit code 65:
+Error: Undefined variable.
+  ╷
+1 │ body { color: $missing; }
+  │               ^^^^^^^^
+  ╵
+  _sass/broken.scss 1:15  root stylesheet
+</code></pre>
+      </li>
+      <li>
+       <p>Sass runs for longer than two minutes.</p>
+      </li>
+     </ul>
+     <p>A failed build keeps the previous successful output. With <code>flatmark serve</code>, the server keeps serving the last good preview, and the next save in the site folder tries again.</p>
+     <p>When the build succeeds but Sass prints warnings, such as deprecations, Flatmark logs them as a warning starting with <code>Sass reported:</code>.</p>
+    </div>
+    <aside aria-label="On this page">
+     <details open>
+      <summary>On this page</summary>
+      <nav aria-label="Table of contents">
+       <ul>
+        <li><a href="#use-sass-stylesheets">Use Sass stylesheets</a>
+         <ul>
+          <li><a href="#install-the-sass-executable">Install the sass executable</a></li>
+          <li><a href="#lay-out-the-_sass-folder">Lay out the _sass/ folder</a></li>
+          <li><a href="#build-the-site">Build the site</a></li>
+          <li><a href="#link-the-stylesheet-from-a-layout">Link the stylesheet from a layout</a></li>
+          <li><a href="#use-sass-with-a-theme">Use Sass with a theme</a></li>
+          <li><a href="#live-reload">Live reload</a></li>
+          <li><a href="#errors">Errors</a></li>
+         </ul></li>
+       </ul>
+      </nav>
+     </details>
+    </aside>
+   </div>
+  </main>
+  <footer class="pico container">Flatmark Docs</footer>
+  <script>
+if (window.matchMedia('(max-width: 850px)').matches) {
+    document.querySelectorAll('body > main > div > aside > details').forEach(details => { details.open = false; });
+}
+</script>
+  <script src="https://sake92.github.io/flatmark/scripts/code-copy.js"></script>
+ </body>
+</html>

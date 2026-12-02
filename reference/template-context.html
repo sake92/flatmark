@@ -6,6 +6,16 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Variables available to Flatmark Jinja templates">
   <title>Template context | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/reference/template-context.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Template context">
+  <meta property="og:description" content="Variables available to Flatmark Jinja templates">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/reference/template-context.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Template context">
+  <meta name="twitter:description" content="Variables available to Flatmark Jinja templates">
   <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
@@ -76,6 +86,11 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
         <td>Search-index feature switch.</td>
        </tr>
        <tr>
+        <td><code>feed</code></td>
+        <td>feed object</td>
+        <td>Feeds of the current language.</td>
+       </tr>
+       <tr>
         <td><code>categories</code></td>
         <td>mapping</td>
         <td>Categories available in the current language.</td>
@@ -83,7 +98,7 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
        <tr>
         <td><code>tags</code></td>
         <td>mapping</td>
-        <td>Configured tags.</td>
+        <td>Configured tags, followed by unconfigured tags used in the current language.</td>
        </tr>
        <tr>
         <td><code>code_highlight.enabled</code></td>
@@ -155,11 +170,86 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
         <td>list of page objects</td>
         <td>Non-index pages in the category and current language. Empty while ordinary content pages are rendered.</td>
        </tr>
+       <tr>
+        <td><code>feed</code></td>
+        <td>feed object</td>
+        <td>Feeds of the category in the current language.</td>
+       </tr>
       </tbody>
      </table>
      <p>A category is present only when its <code>index.md</code> or <code>index.html</code> exists for the current language.</p>
+     <h3 id="feed-objects">Feed objects<a href="#feed-objects" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
+     <p><code>site.feed</code> and <code>site.categories.&lt;key&gt;.feed</code> have the same fields.</p>
+     <table>
+      <thead>
+       <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Description</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td><code>enabled</code></td>
+        <td>boolean</td>
+        <td>Whether the feed is generated. False when feeds are disabled or <code>base_url</code> is not absolute.</td>
+       </tr>
+       <tr>
+        <td><code>atom_url</code></td>
+        <td>string or null</td>
+        <td>Absolute URL of the Atom feed (<code>feed.xml</code>).</td>
+       </tr>
+       <tr>
+        <td><code>rss_url</code></td>
+        <td>string or null</td>
+        <td>Absolute URL of the RSS 2.0 feed (<code>rss.xml</code>).</td>
+       </tr>
+      </tbody>
+     </table>
      <h3 id="sitetags-entries"><code>site.tags</code> entries<a href="#sitetags-entries" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
-     <p>Each configured tag has <code>label</code> and <code>description</code> string fields.</p>
+     <p>Each tag is keyed by its key. Configured tags come first, in <code>_config.yaml</code> order, followed by unconfigured tags used by pages in the current language, sorted by key.</p>
+     <table>
+      <thead>
+       <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Description</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td><code>key</code></td>
+        <td>string</td>
+        <td>Tag key.</td>
+       </tr>
+       <tr>
+        <td><code>label</code></td>
+        <td>string</td>
+        <td>Configured label, or the key for an unconfigured tag.</td>
+       </tr>
+       <tr>
+        <td><code>description</code></td>
+        <td>string</td>
+        <td>Configured description, or empty.</td>
+       </tr>
+       <tr>
+        <td><code>url</code></td>
+        <td>string or null</td>
+        <td>URL of the generated tag page in the current language; null when no tag page is generated.</td>
+       </tr>
+       <tr>
+        <td><code>count</code></td>
+        <td>integer</td>
+        <td>Number of non-index pages in the current language with this tag. Available on every page, so use it for tag clouds and sidebars.</td>
+       </tr>
+       <tr>
+        <td><code>items</code></td>
+        <td>list of page objects</td>
+        <td>Non-index pages in the current language with this tag, newest <code>publish_date</code> first. Empty while ordinary content pages are rendered; use <code>count</code> there.</td>
+       </tr>
+      </tbody>
+     </table>
+     <p>A tag page is generated only when a <code>tag.html</code> layout exists and the tag has at least one page in that language. See <a href="https://sake92.github.io/flatmark/howtos/tags.html">Tag pages</a>.</p>
      <h3 id="sitedata"><code>site.data</code><a href="#sitedata" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
      <p>Every top-level <code>.yaml</code> file in <code>_data/</code> becomes a field named after the file. For example, <code>_data/authors.yaml</code> is available as <code>site.data.authors</code>. Nested YAML mappings and sequences retain their structure.</p>
      <h2 id="page"><code>page</code><a href="#page" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
@@ -213,6 +303,21 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
         <td>Generated URL, including <code>base_url</code> when configured.</td>
        </tr>
        <tr>
+        <td><code>image</code></td>
+        <td>string or null</td>
+        <td>Social preview image URL: the page <code>image</code>, or the site default. Absolute when <code>base_url</code> is configured.</td>
+       </tr>
+       <tr>
+        <td><code>image_alt</code></td>
+        <td>string</td>
+        <td>Alt text for <code>image</code>; empty when not configured.</td>
+       </tr>
+       <tr>
+        <td><code>meta_tags</code></td>
+        <td>HTML string</td>
+        <td>Ready-made <code>&lt;head&gt;</code> tags for SEO and social previews. See below.</td>
+       </tr>
+       <tr>
         <td><code>theme_props</code></td>
         <td>mapping</td>
         <td>Theme-specific front-matter values.</td>
@@ -222,8 +327,125 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
         <td>list</td>
         <td>Heading hierarchy. Populated when the layout is rendered.</td>
        </tr>
+       <tr>
+        <td><code>tags</code></td>
+        <td>list</td>
+        <td>Tags from the page's <code>tags</code> front matter, in front-matter order.</td>
+       </tr>
+       <tr>
+        <td><code>tag</code></td>
+        <td>tag object or null</td>
+        <td>On a generated tag page, the <code>site.tags</code> entry being listed. Null on other pages.</td>
+       </tr>
+       <tr>
+        <td><code>draft</code></td>
+        <td>boolean</td>
+        <td>Whether the front matter sets <code>draft: true</code>.</td>
+       </tr>
+       <tr>
+        <td><code>unpublished</code></td>
+        <td>boolean</td>
+        <td>Whether the page is a draft or scheduled for a future <code>publish_date</code>. Only <code>true</code> under <code>flatmark serve</code>, since <code>build</code> omits these pages.</td>
+       </tr>
+       <tr>
+        <td><code>unpublished_reason</code></td>
+        <td>string or null</td>
+        <td><code>draft</code>, <code>scheduled</code>, or null for published pages.</td>
+       </tr>
       </tbody>
      </table>
+     <p>See <a href="https://sake92.github.io/flatmark/reference/configuration.html#drafts-and-scheduled-pages">drafts and scheduled pages</a> for the publishing rule. These fields are also available on page objects in <code>paginator.items</code> and <code>site.categories</code> items.</p>
+     <h3 id="pagetags-items"><code>page.tags</code> items<a href="#pagetags-items" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
+     <table>
+      <thead>
+       <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Description</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td><code>key</code></td>
+        <td>string</td>
+        <td>Tag key.</td>
+       </tr>
+       <tr>
+        <td><code>label</code></td>
+        <td>string</td>
+        <td>Configured label, or the key for an unconfigured tag.</td>
+       </tr>
+       <tr>
+        <td><code>description</code></td>
+        <td>string</td>
+        <td>Configured description, or empty.</td>
+       </tr>
+       <tr>
+        <td><code>url</code></td>
+        <td>string or null</td>
+        <td>URL of the generated tag page, or null when no tag page is generated.</td>
+       </tr>
+      </tbody>
+     </table>
+     <p>Page objects in <code>paginator.items</code>, <code>site.categories</code> items, and <code>site.tags</code> items also carry <code>tags</code>.</p>
+     <h3 id="pageimage"><code>page.image</code><a href="#pageimage" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
+     <p>Flatmark resolves <code>image</code> like this:</p>
+     <ul>
+      <li>Absolute (<code>https://...</code>) and protocol-relative (<code>//...</code>) URLs are kept as they are.</li>
+      <li>Root-relative paths (<code>/images/a.png</code>) are prefixed with <code>base_url</code>.</li>
+      <li>Relative paths (<code>cover.png</code>) are resolved against the page URL, so <code>cover.png</code> on <code>/blog/post.html</code> becomes <code>/blog/cover.png</code>.</li>
+      <li>The site default <code>image</code> from <code>_config.yaml</code> is resolved relative to the site root.</li>
+     </ul>
+     <p>Open Graph requires absolute image URLs. Without <code>base_url</code>, <code>page.image</code> is root-relative and Flatmark logs a warning.</p>
+     <h3 id="pagemeta_tags"><code>page.meta_tags</code><a href="#pagemeta_tags" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
+     <p><code>page.meta_tags</code> contains HTML for the layout's <code>&lt;head&gt;</code>. Insert it with <code>{{ page.meta_tags }}</code>. All values are HTML-escaped.</p>
+     <table>
+      <thead>
+       <tr>
+        <th>Tag</th>
+        <th>Emitted when</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td><code>&lt;link rel="canonical"&gt;</code>, <code>og:url</code></td>
+        <td><code>base_url</code> is configured, so the page URL is absolute.</td>
+       </tr>
+       <tr>
+        <td><code>og:type</code></td>
+        <td>Always: <code>article</code> when the page has <code>publish_date</code>, otherwise <code>website</code>.</td>
+       </tr>
+       <tr>
+        <td><code>og:title</code>, <code>twitter:title</code></td>
+        <td>Always, from <code>page.title</code>.</td>
+       </tr>
+       <tr>
+        <td><code>og:description</code>, <code>twitter:description</code></td>
+        <td>Page <code>description</code>, or the site <code>description</code>, is not empty.</td>
+       </tr>
+       <tr>
+        <td><code>og:site_name</code></td>
+        <td>Site <code>name</code> is not empty.</td>
+       </tr>
+       <tr>
+        <td><code>og:locale</code></td>
+        <td>Always, from the page language (for example <code>en_US</code>).</td>
+       </tr>
+       <tr>
+        <td><code>og:image</code>, <code>twitter:image</code></td>
+        <td><code>page.image</code> is set.</td>
+       </tr>
+       <tr>
+        <td><code>og:image:alt</code>, <code>twitter:image:alt</code></td>
+        <td><code>page.image</code> and <code>page.image_alt</code> are set.</td>
+       </tr>
+       <tr>
+        <td><code>twitter:card</code></td>
+        <td>Always: <code>summary_large_image</code> with an image, otherwise <code>summary</code>.</td>
+       </tr>
+      </tbody>
+     </table>
+     <p>Themes that need different tags can build them from <code>page.title</code>, <code>page.description</code>, <code>page.url</code>, and <code>page.image</code> instead.</p>
      <h3 id="pagetoc-items"><code>page.toc</code> items<a href="#pagetoc-items" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
      <table>
       <thead>
@@ -257,7 +479,7 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
       </tbody>
      </table>
      <h2 id="paginator"><code>paginator</code><a href="#paginator" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <p><code>paginator</code> is populated for <code>index.md</code> and <code>index.html</code> pages. It is an empty mapping on other pages.</p>
+     <p><code>paginator</code> is populated for <code>index.md</code> and <code>index.html</code> pages and for generated tag pages. It is an empty mapping on other pages. On a tag page, <code>paginator.items</code> holds all pages with that tag and pagination is disabled.</p>
      <table>
       <thead>
        <tr>
@@ -342,11 +564,15 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
            <ul>
             <li><a href="#sitelangs-items">site.langs items</a></li>
             <li><a href="#sitecategories-entries">site.categories entries</a></li>
+            <li><a href="#feed-objects">Feed objects</a></li>
             <li><a href="#sitetags-entries">site.tags entries</a></li>
             <li><a href="#sitedata">site.data</a></li>
            </ul></li>
           <li><a href="#page">page</a>
            <ul>
+            <li><a href="#pagetags-items">page.tags items</a></li>
+            <li><a href="#pageimage">page.image</a></li>
+            <li><a href="#pagemeta_tags">page.meta_tags</a></li>
             <li><a href="#pagetoc-items">page.toc items</a></li>
            </ul></li>
           <li><a href="#paginator">paginator</a></li>

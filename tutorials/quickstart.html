@@ -6,6 +6,16 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Build and serve your first Flatmark site">
   <title>Quickstart | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/tutorials/quickstart.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Quickstart">
+  <meta property="og:description" content="Build and serve your first Flatmark site">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/tutorials/quickstart.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Quickstart">
+  <meta name="twitter:description" content="Build and serve your first Flatmark site">
   <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
@@ -55,22 +65,24 @@ sudo apt install ./flatmark.deb
 </code></pre>
      <p>The command prints the installed Flatmark version.</p>
      <h2 id="create-the-site">Create the site<a href="#create-the-site" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <p>Create a folder named <code>my-site</code>, then create a <code>content</code> folder inside it:</p>
-     <pre><code class="language-shell hljs" data-highlighted="yes">mkdir -p my-site/content
+     <p>Create a new site in a folder named <code>my-site</code>:</p>
+     <pre><code class="language-shell hljs" data-highlighted="yes">flatmark init -i my-site
 cd my-site
 </code></pre>
-     <p>Create <code>content/index.md</code> with this content:</p>
+     <p>Flatmark creates <code>content/index.md</code> with this content:</p>
      <pre><code class="language-markdown hljs" data-highlighted="yes">---
 title: Home
-<span class="hljs-section">description: My first Flatmark site
+<span class="hljs-section">description: Home page
 ---</span>
 
 <span class="hljs-section"># Hello, Flatmark!</span>
 
-This page was generated from Markdown.
+Edit <span class="hljs-code">`content/index.md`</span> and save to see your changes.
 </code></pre>
      <p>Your site now has this structure:</p>
      <pre><code class="language-text hljs language-plaintext" data-highlighted="yes">my-site/
+├── .gitignore
+├── _config.yaml
 └── content/
     └── index.md
 </code></pre>
@@ -78,7 +90,8 @@ This page was generated from Markdown.
      <p>Start the development server from the <code>my-site</code> folder:</p>
      <pre><code class="language-shell hljs" data-highlighted="yes">flatmark serve
 </code></pre>
-     <p>The first run may download the default theme and a compatible headless Chrome runtime. When the server reports that it has started, open <a href="http://localhost:5555">http://localhost:5555</a>. You will see the heading and paragraph from <code>content/index.md</code>.</p>
+     <p>The first run may download the default theme and a compatible headless Chrome runtime. When the initial generation finishes, Flatmark opens <a href="http://localhost:5555">http://localhost:5555</a> in your default browser. You will see the heading and paragraph from <code>content/index.md</code>. If the browser does not open, or you ran <code>flatmark serve --open-browser false</code>, open the address yourself.</p>
+     <p><code>_config.yaml</code> holds site settings such as the name and description. See the <a href="https://sake92.github.io/flatmark/reference/configuration.html">configuration reference</a> for all options.</p>
      <p>Change the heading in <code>content/index.md</code> and save the file. Flatmark rebuilds the site and reloads the page in your browser.</p>
      <p>Stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
      <h2 id="create-a-production-build">Create a production build<a href="#create-a-production-build" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>

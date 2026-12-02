@@ -6,6 +6,16 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Flatmark site and page configuration reference">
   <title>Configuration | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/reference/configuration.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Configuration">
+  <meta property="og:description" content="Flatmark site and page configuration reference">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/reference/configuration.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Configuration">
+  <meta name="twitter:description" content="Flatmark site and page configuration reference">
   <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
@@ -71,6 +81,18 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
         <td>URL prefix added to root-relative links and generated page URLs.</td>
        </tr>
        <tr>
+        <td><code>image</code></td>
+        <td>string or null</td>
+        <td>null</td>
+        <td>Default social preview image for pages without their own <code>image</code>. Resolved relative to the site root.</td>
+       </tr>
+       <tr>
+        <td><code>image_alt</code></td>
+        <td>string or null</td>
+        <td>null</td>
+        <td>Alt text for the default <code>image</code>.</td>
+       </tr>
+       <tr>
         <td><code>lang</code></td>
         <td>language tag</td>
         <td><code>en</code></td>
@@ -95,6 +117,12 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
         <td>Search-index generation.</td>
        </tr>
        <tr>
+        <td><code>feed</code></td>
+        <td>object</td>
+        <td>see below</td>
+        <td>Atom and RSS feed generation.</td>
+       </tr>
+       <tr>
         <td><code>categories</code></td>
         <td>mapping</td>
         <td>empty</td>
@@ -104,7 +132,7 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
         <td><code>tags</code></td>
         <td>mapping</td>
         <td>empty</td>
-        <td>Tag keys exposed to templates.</td>
+        <td>Tag keys and their labels. Pages may also use tags that are not configured here.</td>
        </tr>
        <tr>
         <td><code>code_highlight</code></td>
@@ -124,6 +152,8 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
      <pre><code class="language-yaml hljs" data-highlighted="yes"><span class="hljs-attr">name:</span> <span class="hljs-string">My</span> <span class="hljs-string">site</span>
 <span class="hljs-attr">description:</span> <span class="hljs-string">Notes</span> <span class="hljs-string">and</span> <span class="hljs-string">articles</span>
 <span class="hljs-attr">base_url:</span> <span class="hljs-string">https://example.com/docs</span>
+<span class="hljs-attr">image:</span> <span class="hljs-string">images/social-card.png</span>
+<span class="hljs-attr">image_alt:</span> <span class="hljs-string">Example</span> <span class="hljs-string">site</span> <span class="hljs-string">logo</span>
 <span class="hljs-attr">lang:</span> <span class="hljs-string">en</span>
 <span class="hljs-attr">timezone:</span> <span class="hljs-string">Europe/Sarajevo</span>
 
@@ -133,6 +163,9 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
 
 <span class="hljs-attr">search:</span>
   <span class="hljs-attr">enabled:</span> <span class="hljs-literal">true</span>
+<span class="hljs-attr">feed:</span>
+  <span class="hljs-attr">enabled:</span> <span class="hljs-literal">true</span>
+  <span class="hljs-attr">limit:</span> <span class="hljs-number">20</span>
 <span class="hljs-attr">code_highlight:</span>
   <span class="hljs-attr">enabled:</span> <span class="hljs-literal">true</span>
 <span class="hljs-attr">math_highlight:</span>
@@ -205,8 +238,47 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
        </tr>
       </tbody>
      </table>
+     <h3 id="feeds">Feeds<a href="#feeds" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
+     <table>
+      <thead>
+       <tr>
+        <th>Key</th>
+        <th>Type</th>
+        <th>Default</th>
+        <th>Description</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td><code>feed.enabled</code></td>
+        <td>boolean</td>
+        <td><code>false</code></td>
+        <td>Generates Atom (<code>feed.xml</code>) and RSS 2.0 (<code>rss.xml</code>) feeds. Off by default. Requires an absolute <code>base_url</code>.</td>
+       </tr>
+       <tr>
+        <td><code>feed.limit</code></td>
+        <td>positive integer</td>
+        <td><code>20</code></td>
+        <td>Maximum number of items in each feed.</td>
+       </tr>
+       <tr>
+        <td><code>feed.full_content</code></td>
+        <td>boolean</td>
+        <td><code>false</code></td>
+        <td>Adds the full rendered HTML of each page (Atom <code>content</code>, RSS <code>content:encoded</code>).</td>
+       </tr>
+       <tr>
+        <td><code>feed.categories</code></td>
+        <td>boolean</td>
+        <td><code>true</code></td>
+        <td>Also generates a feed for each category.</td>
+       </tr>
+      </tbody>
+     </table>
+     <p>Feeds contain absolute URLs, so <code>base_url</code> (or <code>FLATMARK_BASE_URL</code>) must be an absolute <code>http</code> or <code>https</code> URL. When it is missing, Flatmark skips the feeds and logs a warning. See the <a href="https://sake92.github.io/flatmark/howtos/feeds.html">feeds how-to</a> for output paths.</p>
      <h3 id="categories-and-tags">Categories and tags<a href="#categories-and-tags" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
      <p>Each entry in <code>categories</code> and <code>tags</code> has a required <code>label</code> and an optional <code>description</code>, which defaults to an empty string. A category appears in a language's template context only when that language contains the category's <code>index.md</code> or <code>index.html</code>.</p>
+     <p>Pages assign tags with the <code>tags</code> front-matter key. Configuring a tag is optional: an unconfigured tag uses its key as its label and an empty description. Tag keys become file names of generated tag pages, so they must be non-blank, must not contain <code>/</code> or <code>\</code>, must not have leading or trailing whitespace, and must not be <code>.</code> or <code>..</code>. See <a href="https://sake92.github.io/flatmark/howtos/tags.html">Tag pages</a>.</p>
      <h3 id="base-url-environment-fallback">Base URL environment fallback<a href="#base-url-environment-fallback" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
      <p><code>FLATMARK_BASE_URL</code> supplies <code>base_url</code> when the key is absent from <code>_config.yaml</code>. A configured <code>base_url</code> takes precedence. Trailing <code>/</code> characters are removed from the resolved value.</p>
      <h2 id="page-configuration">Page configuration<a href="#page-configuration" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
@@ -243,13 +315,37 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
         <td><code>publish_date</code></td>
         <td>local date-time or null</td>
         <td>null</td>
-        <td>Date and time interpreted in the site time zone.</td>
+        <td>Date and time (<code>yyyy-MM-dd HH:mm</code>) interpreted in the site time zone. A future date makes the page scheduled.</td>
+       </tr>
+       <tr>
+        <td><code>draft</code></td>
+        <td>boolean</td>
+        <td><code>false</code></td>
+        <td>Marks the page as a draft.</td>
+       </tr>
+       <tr>
+        <td><code>image</code></td>
+        <td>string or null</td>
+        <td>site <code>image</code></td>
+        <td>Social preview image. Relative paths resolve against the page URL; <code>/</code>-prefixed paths against <code>base_url</code>.</td>
+       </tr>
+       <tr>
+        <td><code>image_alt</code></td>
+        <td>string or null</td>
+        <td>site <code>image_alt</code> when the site image is used</td>
+        <td>Alt text for <code>image</code>.</td>
        </tr>
        <tr>
         <td><code>ext</code></td>
         <td>string or null</td>
         <td><code>html</code></td>
         <td>Generated filename extension. Must be one path segment.</td>
+       </tr>
+       <tr>
+        <td><code>tags</code></td>
+        <td>list of strings</td>
+        <td>empty</td>
+        <td>Tag keys assigned to the page. Exposed as <code>page.tags</code>.</td>
        </tr>
        <tr>
         <td><code>pagination</code></td>
@@ -270,8 +366,11 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
 <span class="hljs-attr">title:</span> <span class="hljs-string">Recent</span> <span class="hljs-string">posts</span>
 <span class="hljs-attr">description:</span> <span class="hljs-string">The</span> <span class="hljs-string">latest</span> <span class="hljs-string">articles</span>
 <span class="hljs-attr">publish_date:</span> <span class="hljs-number">2025-01-01 </span><span class="hljs-number">11</span><span class="hljs-string">:11</span>
+<span class="hljs-attr">image:</span> <span class="hljs-string">cover.png</span>
+<span class="hljs-attr">image_alt:</span> <span class="hljs-string">A</span> <span class="hljs-string">stack</span> <span class="hljs-string">of</span> <span class="hljs-string">newspapers</span>
 <span class="hljs-attr">layout:</span> <span class="hljs-string">index.html</span>
 <span class="hljs-attr">ext:</span> <span class="hljs-string">html</span>
+<span class="hljs-attr">tags:</span> [<span class="hljs-string">scala</span>, <span class="hljs-string">tutorial</span>]
 <span class="hljs-attr">pagination:</span>
   <span class="hljs-attr">enabled:</span> <span class="hljs-literal">true</span>
   <span class="hljs-attr">per_page:</span> <span class="hljs-number">10</span>
@@ -280,6 +379,34 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
   <span class="hljs-attr">show_author:</span> <span class="hljs-string">"true"</span>
 <span class="hljs-meta">---
 </span></code></pre>
+     <h3 id="drafts-and-scheduled-pages">Drafts and scheduled pages<a href="#drafts-and-scheduled-pages" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
+     <p>A page is <strong>unpublished</strong> when either:</p>
+     <ul>
+      <li>its front matter has <code>draft: true</code> (reason <code>draft</code>), or</li>
+      <li>its <code>publish_date</code>, interpreted in the site <code>timezone</code>, is later than the moment generation starts (reason <code>scheduled</code>).</li>
+     </ul>
+     <p><code>draft: true</code> takes precedence when both apply. Pages without a <code>publish_date</code> are never scheduled.</p>
+     <table>
+      <thead>
+       <tr>
+        <th>Command</th>
+        <th>Unpublished pages</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td><code>flatmark build</code></td>
+        <td>Left out entirely: no output file, not in category items or index pagination, not in <code>search/entries.json</code>.</td>
+       </tr>
+       <tr>
+        <td><code>flatmark serve</code></td>
+        <td>Rendered and listed like other pages, with a warning banner injected at the top of each HTML page. The log lists them.</td>
+       </tr>
+      </tbody>
+     </table>
+     <p>The banner is added by Flatmark, independent of the theme, as a <code>div</code> with the class <code>flatmark-unpublished-banner</code> and a <code>data-reason</code> attribute. It is only added to pages with the <code>html</code> extension. Templates can use <code>page.unpublished</code> and <code>page.unpublished_reason</code> to mark these pages themselves; see the <a href="https://sake92.github.io/flatmark/reference/template-context.html">template context</a>.</p>
+     <p>A scheduled page is published by the first <code>flatmark build</code> that runs after its <code>publish_date</code>; Flatmark does not rebuild the site on its own. <code>flatmark serve</code> writes its preview to <code>_preview/</code>, never to <code>_site/</code>, so drafts can't be deployed by accident.</p>
+     <p>If an <code>index.md</code> or <code>index.html</code> is unpublished, <code>build</code> also omits it, so its category is not present in the template context.</p>
      <h3 id="pagination">Pagination<a href="#pagination" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h3>
      <table>
       <thead>
@@ -323,11 +450,13 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
            <ul>
             <li><a href="#theme">Theme</a></li>
             <li><a href="#feature-switches">Feature switches</a></li>
+            <li><a href="#feeds">Feeds</a></li>
             <li><a href="#categories-and-tags">Categories and tags</a></li>
             <li><a href="#base-url-environment-fallback">Base URL environment fallback</a></li>
            </ul></li>
           <li><a href="#page-configuration">Page configuration</a>
            <ul>
+            <li><a href="#drafts-and-scheduled-pages">Drafts and scheduled pages</a></li>
             <li><a href="#pagination">Pagination</a></li>
            </ul></li>
          </ul></li>

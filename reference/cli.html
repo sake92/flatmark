@@ -6,6 +6,16 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Flatmark command-line reference">
   <title>CLI | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/reference/cli.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CLI">
+  <meta property="og:description" content="Flatmark command-line reference">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/reference/cli.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="CLI">
+  <meta name="twitter:description" content="Flatmark command-line reference">
   <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
@@ -53,12 +63,20 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
       </thead>
       <tbody>
        <tr>
+        <td><code>init</code></td>
+        <td>Create a minimal site (<code>_config.yaml</code>, <code>content/index.md</code>, <code>.gitignore</code>) in the <code>--input</code> folder. The folder must be new or empty; a <code>.git</code> folder is allowed.</td>
+       </tr>
+       <tr>
         <td><code>build</code></td>
-        <td>Generate the site and exit.</td>
+        <td>Generate the site and exit. Drafts and pages with a future <code>publish_date</code> are omitted.</td>
        </tr>
        <tr>
         <td><code>serve</code></td>
-        <td>Generate the site, serve <code>_site/</code>, watch source files, and reload connected browsers after changes.</td>
+        <td>Generate a preview into <code>_preview/</code>, serve it, watch source files, and reload connected browsers after changes. Served pages show a small "development server" badge in the bottom-left corner (click it to hide it for the browser tab session). Drafts and scheduled pages are included and marked with a banner.</td>
+       </tr>
+       <tr>
+        <td><code>check</code></td>
+        <td>Generate the site, then validate the generated <code>_site/</code> (see <a href="#check">Check</a>).</td>
        </tr>
        <tr>
         <td><code>version</code></td>
@@ -67,6 +85,9 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
       </tbody>
      </table>
      <p>Unknown commands exit with status 1.</p>
+     <p>To create a site in a new folder:</p>
+     <pre><code class="language-shell hljs" data-highlighted="yes">flatmark init -i my-site
+</code></pre>
      <h2 id="options">Options<a href="#options" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <table>
       <thead>
@@ -112,9 +133,15 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
         <td align="right">off</td>
         <td>Pull the configured remote theme when it is already cached.</td>
        </tr>
+       <tr>
+        <td><code>--open-browser</code></td>
+        <td align="right"><code>true</code></td>
+        <td>Open the site in the default browser after <code>serve</code> finishes the initial generation. Use <code>--open-browser false</code> to turn it off.</td>
+       </tr>
       </tbody>
      </table>
      <p><code>--host</code> and <code>--port</code> have no effect on the generated site produced by <code>build</code>.</p>
+     <p>By default, <code>serve</code> opens <code>http://{host}:{port}</code> in your default browser once the initial generation finishes. When <code>--host</code> is <code>0.0.0.0</code>, the browser opens <code>localhost</code> instead. Flatmark skips this step when no display is available, for example when the <code>CI</code> environment variable is set or, on Linux, when neither <code>DISPLAY</code> nor <code>WAYLAND_DISPLAY</code> is set. If the browser cannot be opened, <code>serve</code> logs a message and keeps running.</p>
      <h2 id="environment-variables">Environment variables<a href="#environment-variables" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <table>
       <thead>
@@ -131,7 +158,60 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
       </tbody>
      </table>
      <h2 id="exit-behavior">Exit behavior<a href="#exit-behavior" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <p><code>build</code> exits with status 1 when generation fails. <code>serve</code> remains active until interrupted and stops its HTTP and server-side-rendering servers during shutdown.</p>
+     <p><code>init</code> exits with status 1 when the target folder is not empty. <code>build</code> exits with status 1 when generation fails. <code>check</code> exits with status 1 when generation fails or when the check reports at least one error; warnings alone do not change the exit status. <code>serve</code> remains active until interrupted and stops its HTTP and server-side-rendering servers during shutdown.</p>
+     <h2 id="development-server-label">Development server label<a href="#development-server-label" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Pages served by <code>serve</code> include a live-reload script and a small "development server" badge, so a local preview is not mistaken for the production site. Both are injected into the HTTP response only: files in <code>_preview/</code> are never modified, and <code>build</code> output in <code>_site/</code> never contains them. Clicking the badge hides it until the browser tab is closed.</p>
+     <h2 id="check">Check<a href="#check" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p><code>flatmark check</code> runs a normal build and then inspects every HTML file in <code>_site/</code>. It does not access the network: links to other sites are skipped.</p>
+     <table>
+      <thead>
+       <tr>
+        <th>Problem</th>
+        <th>Severity</th>
+        <th>Description</th>
+       </tr>
+      </thead>
+      <tbody>
+       <tr>
+        <td>Broken link</td>
+        <td>error</td>
+        <td>An internal <code>&lt;a href&gt;</code> does not resolve to a generated file.</td>
+       </tr>
+       <tr>
+        <td>Missing anchor</td>
+        <td>error</td>
+        <td>A link's <code>#fragment</code> does not match an <code>id</code> (or <code>&lt;a name&gt;</code>) on the target page. <code>#</code> and <code>#top</code> are always accepted.</td>
+       </tr>
+       <tr>
+        <td>Missing image</td>
+        <td>error</td>
+        <td>An internal <code>&lt;img src&gt;</code>, <code>&lt;img srcset&gt;</code>, or <code>&lt;picture&gt;&lt;source srcset&gt;</code> path does not exist.</td>
+       </tr>
+       <tr>
+        <td>Invalid URL</td>
+        <td>error</td>
+        <td>A URL cannot be parsed, leaves the site root, or is root-relative but outside the <code>base_url</code> path.</td>
+       </tr>
+       <tr>
+        <td>Heading level jump</td>
+        <td>warning</td>
+        <td>A heading skips a level, for example <code>h2</code> followed by <code>h4</code>.</td>
+       </tr>
+      </tbody>
+     </table>
+     <p>A link is internal when it is relative (<code>guide.html</code>, <code>../index.html</code>), root-relative (<code>/docs/guide.html</code>), or an absolute URL that starts with an absolute <code>base_url</code>. When <code>base_url</code> has a path, such as <code>https://example.com/docs</code>, that path is removed before resolving the link against <code>_site/</code>.</p>
+     <p>A link target resolves when one of these files exists in <code>_site/</code>:</p>
+     <ul>
+      <li>the path itself, for example <code>/guide.html</code></li>
+      <li><code>index.html</code> for a folder path, for example <code>/docs/</code> or <code>/docs</code></li>
+      <li>the path with <code>.html</code> appended, for example <code>/guide</code></li>
+     </ul>
+     <p>Heading levels are checked inside the page's <code>&lt;main&gt;</code> element. When the page has no <code>&lt;main&gt;</code>, Flatmark uses the first <code>&lt;article&gt;</code>, and then <code>&lt;body&gt;</code>.</p>
+     <p>Each problem is printed on one line with the generated file, line number, element, and description:</p>
+     <pre><code class="language-text hljs language-plaintext" data-highlighted="yes">ERROR   howtos/gotchas.html:61 &lt;a href="/reference/template-context.html#toc"&gt;: anchor '#toc' not found in 'reference/template-context.html'
+WARNING blog/post.html:40 &lt;h4&gt;Details&lt;/h4&gt;: heading level jumps from h2 to h4
+Checked 21 page(s): 1 error(s), 1 warning(s)
+</code></pre>
     </div>
     <aside aria-label="On this page">
      <details open>
@@ -145,6 +225,8 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
           <li><a href="#options">Options</a></li>
           <li><a href="#environment-variables">Environment variables</a></li>
           <li><a href="#exit-behavior">Exit behavior</a></li>
+          <li><a href="#development-server-label">Development server label</a></li>
+          <li><a href="#check">Check</a></li>
          </ul></li>
        </ul>
       </nav>

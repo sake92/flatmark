@@ -6,6 +6,16 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Resolve common Flatmark template limitations">
   <title>Troubleshoot templates and tables of contents | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/howtos/gotchas.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Troubleshoot templates and tables of contents">
+  <meta property="og:description" content="Resolve common Flatmark template limitations">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/howtos/gotchas.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Troubleshoot templates and tables of contents">
+  <meta name="twitter:description" content="Resolve common Flatmark template limitations">
   <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
@@ -58,7 +68,7 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
      <p>Do not add undeclared blocks to the child; the parent has no location in which to render them.</p>
      <h2 id="a-table-of-contents-is-empty-in-a-content-page">A table of contents is empty in a content page<a href="#a-table-of-contents-is-empty-in-a-content-page" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <p>Render <code>page.toc</code> from a layout or include, not directly from a Markdown content file. Flatmark creates the table of contents after it renders the Markdown headings, so the value is available during layout rendering.</p>
-     <p>Place the table-of-contents markup in an include such as <code>_includes/toc.html</code>, then include it from the page layout. See the <a href="https://sake92.github.io/flatmark/reference/template-context.html#page-toc-items"><code>page.toc</code> reference</a> for its fields.</p>
+     <p>Place the table-of-contents markup in an include such as <code>_includes/toc.html</code>, then include it from the page layout. See the <a href="https://sake92.github.io/flatmark/reference/template-context.html#pagetoc-items"><code>page.toc</code> reference</a> for its fields.</p>
     </div>
     <aside aria-label="On this page">
      <details open>

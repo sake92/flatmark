@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Assign tags to pages and generate tag listing pages">
+  <title>Tag pages and list them by tag | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/howtos/tags.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tag pages and list them by tag">
+  <meta property="og:description" content="Assign tags to pages and generate tag listing pages">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/howtos/tags.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Tag pages and list them by tag">
+  <meta name="twitter:description" content="Assign tags to pages and generate tag listing pages">
+  <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.conditional.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://sake92.github.io/flatmark/styles/default.css">
+ </head>
+ <body>
+  <header class="pico container">
+   <nav aria-label="Main navigation">
+    <a href="https://sake92.github.io/flatmark/">Flatmark Docs</a>
+    <div>
+     <a href="https://sake92.github.io/flatmark/tutorials">Tutorials</a> <a href="https://sake92.github.io/flatmark/howtos">How-to guides</a> <a href="https://sake92.github.io/flatmark/reference">Reference</a> <a href="https://sake92.github.io/flatmark/explanation">Explanation</a>
+    </div>
+    <form action="https://sake92.github.io/flatmark/search/results.html" method="get" role="search">
+     <input name="q" type="search" placeholder="Search" aria-label="Search this site">
+    </form>
+   </nav>
+  </header>
+  <script>
+for (const link of document.querySelectorAll('body > header > nav > div > a')) {
+    const path = new URL(link.href).pathname.replace(/\/$/, '');
+    const current = window.location.pathname;
+    if (current === path || current.startsWith(path + '/')) link.setAttribute('aria-current', 'page');
+}
+</script>
+  <main class="pico container">
+   <div>
+    <div class="content">
+     <h1 id="tag-pages-and-list-them-by-tag">Tag pages and list them by tag<a href="#tag-pages-and-list-them-by-tag" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h1>
+     <p>Assign tags in a page's front matter:</p>
+     <pre><code class="language-yaml hljs" data-highlighted="yes"><span class="hljs-meta">---</span>
+<span class="hljs-attr">title:</span> <span class="hljs-string">Pattern</span> <span class="hljs-string">matching</span> <span class="hljs-string">in</span> <span class="hljs-string">Scala</span>
+<span class="hljs-attr">tags:</span> [<span class="hljs-string">scala</span>, <span class="hljs-string">tutorial</span>]
+<span class="hljs-meta">---
+</span></code></pre>
+     <p>Optionally give tags a label and description in <code>_config.yaml</code>. A tag that is not configured uses its key as its label:</p>
+     <pre><code class="language-yaml hljs" data-highlighted="yes"><span class="hljs-attr">tags:</span>
+  <span class="hljs-attr">scala:</span>
+    <span class="hljs-attr">label:</span> <span class="hljs-string">Scala</span>
+    <span class="hljs-attr">description:</span> <span class="hljs-string">Articles</span> <span class="hljs-string">about</span> <span class="hljs-string">the</span> <span class="hljs-string">Scala</span> <span class="hljs-string">language</span>
+</code></pre>
+     <h2 id="show-a-pages-tags">Show a page's tags<a href="#show-a-pages-tags" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Every page object has a <code>tags</code> list, including the items of <code>paginator.items</code>:</p>
+     <pre><code class="language-html hljs language-xml" data-highlighted="yes">{% for tag in page.tags %}
+  {% if tag.url %}<span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"{{ tag.url }}"</span>&gt;</span>{{ tag.label }}<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>{% else %}{{ tag.label }}{% endif %}
+{% endfor %}
+</code></pre>
+     <h2 id="generate-tag-pages">Generate tag pages<a href="#generate-tag-pages" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Create <code>_layouts/tag.html</code> in the site or theme. Flatmark then writes <code>_site/tags/&lt;tag&gt;.html</code> for every tag used by at least one page, and sets <code>tag.url</code> to its URL. On a tag page, <code>page.tag</code> is the tag being listed and <code>paginator.items</code> holds its pages, newest first:</p>
+     <pre><code class="language-html hljs language-xml" data-highlighted="yes">{% extends "base.html" %}
+{% block content %}
+  <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>{{ page.tag.label }}<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>{{ page.tag.description }}<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>
+  {% for item in paginator.items %}
+    <span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"{{ item.url }}"</span>&gt;</span>{{ item.title }}<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>
+  {% endfor %}
+  <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>
+{% endblock %}
+</code></pre>
+     <p>To list all tags, create <code>_layouts/tags.html</code>. Flatmark writes it to <code>_site/tags/index.html</code>:</p>
+     <pre><code class="language-html hljs language-xml" data-highlighted="yes">{% extends "base.html" %}
+{% block content %}
+  <span class="hljs-tag">&lt;<span class="hljs-name">ul</span>&gt;</span>
+  {% for key, tag in site.tags.items() %}
+    {% if tag.items %}<span class="hljs-tag">&lt;<span class="hljs-name">li</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"{{ tag.url }}"</span>&gt;</span>{{ tag.label }}<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span> ({{ tag.items | length }})<span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>{% endif %}
+  {% endfor %}
+  <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>
+{% endblock %}
+</code></pre>
+     <p>In a multilingual site, each language gets its own tag pages, such as <code>_site/bs/tags/scala.html</code>, listing only pages in that language.</p>
+     <p>To replace a generated page with your own, create a content file at the same path, such as <code>content/tags/scala.md</code>.</p>
+    </div>
+    <aside aria-label="On this page">
+     <details open>
+      <summary>On this page</summary>
+      <nav aria-label="Table of contents">
+       <ul>
+        <li><a href="#tag-pages-and-list-them-by-tag">Tag pages and list them by tag</a>
+         <ul>
+          <li><a href="#show-a-pages-tags">Show a page's tags</a></li>
+          <li><a href="#generate-tag-pages">Generate tag pages</a></li>
+         </ul></li>
+       </ul>
+      </nav>
+     </details>
+    </aside>
+   </div>
+  </main>
+  <footer class="pico container">Flatmark Docs</footer>
+  <script>
+if (window.matchMedia('(max-width: 850px)').matches) {
+    document.querySelectorAll('body > main > div > aside > details').forEach(details => { details.open = false; });
+}
+</script>
+  <script src="https://sake92.github.io/flatmark/scripts/code-copy.js"></script>
+ </body>
+</html>
