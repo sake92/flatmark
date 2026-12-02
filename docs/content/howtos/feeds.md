@@ -23,7 +23,7 @@ feed:
 ```
 
 You can also leave `base_url` out and set the `FLATMARK_BASE_URL` environment variable when building.
-Without either, Flatmark logs a warning and generates no feeds.
+Without either, Flatmark generates no feeds and notes this in the build log.
 
 Give every post a `publish_date`. Feeds include only category pages that have one, newest first:
 

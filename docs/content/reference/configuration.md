@@ -91,7 +91,7 @@ See the [themes reference](/reference/themes.html) for source URL parameters and
 | `feed.categories` | boolean | `true` | Also generates a feed for each category. |
 
 Feeds contain absolute URLs, so `base_url` (or `FLATMARK_BASE_URL`) must be an absolute `http` or `https` URL. When it
-is missing, Flatmark logs a warning and skips the feeds. See the [feeds how-to](/howtos/feeds.html) for output paths.
+is missing, Flatmark skips the feeds and notes this in the build log. See the [feeds how-to](/howtos/feeds.html) for output paths.
 
 ### Categories and tags
 
