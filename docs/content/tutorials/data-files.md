@@ -33,9 +33,9 @@ title: Authors
 # Authors
 
 {% raw %}
-{{ '{%' }} for author in site.data.authors %}
-- **{{ '{{' }} author.name }}** — {{ '{{' }} author.skills|join(', ') }}
-{{ '{%' }} endfor %}
+{% for author in site.data.authors %}
+- **{{ author.name }}** — {{ author.skills|join(', ') }}
+{% endfor %}
 {% endraw %}
 ```
 

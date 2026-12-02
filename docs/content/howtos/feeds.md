@@ -62,10 +62,10 @@ add links like these to your layout's `<head>`:
 
 ```html
 {% raw %}
-{{ '{%' }} if site.feed.enabled %}
-<link rel="alternate" type="application/atom+xml" title="{{ '{{' }} site.name }}" href="{{ '{{' }} site.feed.atom_url }}">
-<link rel="alternate" type="application/rss+xml" title="{{ '{{' }} site.name }}" href="{{ '{{' }} site.feed.rss_url }}">
-{{ '{%' }} endif %}
+{% if site.feed.enabled %}
+<link rel="alternate" type="application/atom+xml" title="{{ site.name }}" href="{{ site.feed.atom_url }}">
+<link rel="alternate" type="application/rss+xml" title="{{ site.name }}" href="{{ site.feed.rss_url }}">
+{% endif %}
 {% endraw %}
 ```
 

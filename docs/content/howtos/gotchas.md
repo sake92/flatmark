@@ -14,7 +14,7 @@ If `_layouts/base.html` declares this block:
 
 ```html
 {% raw %}
-{{ '{%' }} block content %}{{ '{%' }} endblock %}
+{% block content %}{% endblock %}
 {% endraw %}
 ```
 
@@ -22,11 +22,11 @@ Override that same block in the child template:
 
 ```html
 {% raw %}
-{{ '{%' }} extends "base.html" %}
+{% extends "base.html" %}
 
-{{ '{%' }} block content %}
-  {{ '{{' }} page.content }}
-{{ '{%' }} endblock %}
+{% block content %}
+  {{ page.content }}
+{% endblock %}
 {% endraw %}
 ```
 

@@ -5,7 +5,7 @@ import ba.sake.flatmark.markdown.FlatmarkMarkdownRenderer
 import java.util as ju
 import java.util.Locale
 import org.slf4j.LoggerFactory
-import com.hubspot.jinjava.Jinjava
+import com.hubspot.jinjava.{Jinjava, JinjavaConfig}
 import com.hubspot.jinjava.loader.{CascadingResourceLocator, FileLocator}
 import ba.sake.flatmark.{FlatmarkException, FrontMatterUtils}
 
@@ -26,7 +26,9 @@ class FlatmarkTemplateHandler(
       themeFolder.toSeq.flatMap(tf => Seq(tf / "_includes", tf / "_layouts")) ++
       Seq(siteRootFolder) ++ themeFolder.toSeq
 
-  private val jinjava = new Jinjava()
+  // Templates are rendered once. Without this, Jinjava re-renders `{{ ... }}` / `{% ... %}` found in the *output* of an
+  // expression, e.g. a literal code sample inside `page.content` when a layout prints it.
+  private val jinjava = new Jinjava(JinjavaConfig.newBuilder().withNestedInterpretationEnabled(false).build())
   jinjava.setResourceLocator(
     new CascadingResourceLocator(
       resourceFolders.filter(os.exists).map(_.wrapped.toFile).map(new FileLocator(_))*

@@ -35,8 +35,8 @@ If your theme does not output preview tags yet, add `page.meta_tags` to the `<he
 ```html
 {% raw %}
 <head>
-  <title>{{ '{{' }} page.title }}</title>
-  {{ '{{' }} page.meta_tags }}
+  <title>{{ page.title }}</title>
+  {{ page.meta_tags }}
 </head>
 {% endraw %}
 ```

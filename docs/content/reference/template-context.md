@@ -127,7 +127,7 @@ Open Graph requires absolute image URLs. Without `base_url`, `page.image` is roo
 
 ### `page.meta_tags`
 
-`page.meta_tags` contains HTML for the layout's `<head>`. Insert it with `{% raw %}{{ '{{' }} page.meta_tags }}{% endraw %}`. All values are
+`page.meta_tags` contains HTML for the layout's `<head>`. Insert it with `{% raw %}{{ page.meta_tags }}{% endraw %}`. All values are
 HTML-escaped.
 
 | Tag | Emitted when |

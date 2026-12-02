@@ -33,16 +33,16 @@ Create `_themes/my-theme/_layouts/base.html`:
 
 ```html
 <!doctype html>
-<html lang="{% raw %}{{ '{{' }} page.lang.code }}{% endraw %}">
+<html lang="{% raw %}{{ page.lang.code }}{% endraw %}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% raw %}{{ '{{' }} page.title }} · {{ '{{' }} site.name }}{% endraw %}</title>
+    <title>{% raw %}{{ page.title }} · {{ site.name }}{% endraw %}</title>
   </head>
   <body>
     <main>
 {% raw %}
-      {{ '{%' }} block content %}{{ '{%' }} endblock %}
+      {% block content %}{% endblock %}
 {% endraw %}
     </main>
   </body>
@@ -57,10 +57,10 @@ Create `_themes/my-theme/_layouts/index.html`:
 
 ```html
 {% raw %}
-{{ '{%' }} extends "base.html" %}
-{{ '{%' }} block content %}
-  {{ '{{' }} page.content }}
-{{ '{%' }} endblock %}
+{% extends "base.html" %}
+{% block content %}
+  {{ page.content }}
+{% endblock %}
 {% endraw %}
 ```
 

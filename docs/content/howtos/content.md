@@ -12,15 +12,15 @@ In the series index page, define each entry and render the list:
 {# The outer raw block protects Jinja intended for the documented site. #}
 ```markdown
 {% raw %}
-{{ '{%' }} set tutorials = [
+{% set tutorials = [
     { "label": "Install the application", "url": "/tutorials/install.html" },
     { "label": "Create a project", "url": "/tutorials/create-project.html" },
     { "label": "Deploy the project", "url": "/tutorials/deploy.html" }
 ] %}
 
-{{ '{%' }} for tutorial in tutorials %}
-- [{{ '{{' }} tutorial.label }}]({{ '{{' }} tutorial.url }})
-{{ '{%' }} endfor %}
+{% for tutorial in tutorials %}
+- [{{ tutorial.label }}]({{ tutorial.url }})
+{% endfor %}
 {% endraw %}
 ```
 

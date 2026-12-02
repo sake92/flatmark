@@ -114,11 +114,11 @@ theme override of `base.html`:
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>{{ '{{' }} page.title }}</title>
+  <title>{{ page.title }}</title>
   <link rel="stylesheet" href="/styles/main.css">
 </head>
 <body>
-{{ '{{' }} page.content }}
+{{ page.content }}
 </body>
 </html>
 {% endraw %}
