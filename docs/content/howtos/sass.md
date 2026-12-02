@@ -25,8 +25,8 @@ Check the installation:
 sass --version
 ```
 
-On Windows, Flatmark runs `sass.bat` instead of `sass`. The standalone Dart Sass release for Windows includes a
-`sass.bat` launcher. A global npm install on Windows creates `sass.cmd`, which Flatmark does not look for.
+On Windows, Flatmark searches `PATH` for `sass.exe`, `sass.cmd` (created by npm) and `sass.bat` (included in the
+standalone release), so any of the installation methods above works.
 
 ## Lay out the `_sass/` folder
 
@@ -91,14 +91,14 @@ flatmark build
 Flatmark runs the equivalent of:
 
 ```shell
-sass _sass:_site/styles
+sass --no-source-map _sass:_site/styles
 ```
 
-The output mirrors the folder structure of `_sass/`. Sass writes a source map next to each CSS file:
+The output mirrors the folder structure of `_sass/`. No source maps are written:
 
 ```text
-_sass/main.scss        -> _site/styles/main.css      (+ main.css.map)
-_sass/base/print.scss  -> _site/styles/base/print.css (+ print.css.map)
+_sass/main.scss        -> _site/styles/main.css
+_sass/base/print.scss  -> _site/styles/base/print.css
 ```
 
 If the site has no `_sass/` folder, Flatmark skips this step. In that case it does not need the `sass` executable.
@@ -144,15 +144,16 @@ theme's styles, pick a name the theme does not use. Then link it from a site ove
 
 ## Live reload
 
-`flatmark serve` watches the whole site folder except `_site/` and `.flatmark-cache/`. Saving a file in `_sass/` starts a
+`flatmark serve` writes its preview to `_preview/` instead of `_site/`, so the compiled CSS lands in `_preview/styles/`.
+It watches the whole site folder except `_site/`, `_preview/` and `.flatmark-cache/`. Saving a file in `_sass/` starts a
 full regeneration, which recompiles all Sass. Connected browsers reload after that.
 
 ## Errors
 
 The build fails when:
 
-- `_sass/` exists but Flatmark cannot find the `sass` executable. The log shows
-  `java.io.IOException: Cannot run program "sass"`.
+- `_sass/` exists but Flatmark cannot find the `sass` executable. The log says
+  `Could not run the Sass compiler 'sass', needed because the site has a _sass/ folder. Install Dart Sass ...`.
 - Sass reports a compilation error. Flatmark logs the exit code and Sass's error output:
 
   ```text
@@ -168,8 +169,8 @@ The build fails when:
 
 - Sass runs for longer than two minutes.
 
-A failed build keeps the previous successful `_site/`. With `flatmark serve`, the server keeps serving the last good
-output, and the next save in the site folder tries again.
+A failed build keeps the previous successful output. With `flatmark serve`, the server keeps serving the last good
+preview, and the next save in the site folder tries again.
 
-On a successful build, Flatmark discards Sass's output. That includes deprecation warnings, so run `sass _sass:/tmp/out`
-yourself to see them.
+When the build succeeds but Sass prints warnings, such as deprecations, Flatmark logs them as a warning starting with
+`Sass reported:`.
