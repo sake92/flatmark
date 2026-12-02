@@ -30,15 +30,15 @@ object Main {
       noCache: Flag,
       @arg(doc = "Update theme, default is false")
       updateTheme: Flag,
-      @arg(doc = "Do not open the site in a browser when running serve, default is false")
-      noOpen: Flag
+      @arg(doc = "Open the site in the default browser when running serve, default is true")
+      openBrowser: Boolean = true
   ): Unit = {
     val siteRootFolder = os.Path(Paths.get(input).toAbsolutePath)
     val logLevelValue = logLevel.julLevel
     // set logging properties
     LogManager.getLogManager.readConfiguration(getClass.getClassLoader.getResource("logging.properties").openStream())
     LogManager.getLogManager.getLogger("").setLevel(logLevelValue) // set root logger level
-    val cli = FlatmarkCli(siteRootFolder, host, port, !noCache.value, updateTheme.value, openBrowser = !noOpen.value)
+    val cli = FlatmarkCli(siteRootFolder, host, port, !noCache.value, updateTheme.value, openBrowser = openBrowser)
     command.toLowerCase match {
       case _ if version.value =>
         println(s"Flatmark CLI ${getVersion}")

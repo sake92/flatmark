@@ -41,7 +41,7 @@ flatmark init -i my-site
 | `-l`, `--log-level` | `info` | Log level: `debug`, `info`, or `error`. |
 | `--no-cache` | off | Skip cached server-side rendering results. |
 | `--update-theme` | off | Pull the configured remote theme when it is already cached. |
-| `--no-open` | off | Do not open the site in the default browser after `serve` finishes the initial generation. |
+| `--open-browser` | `true` | Open the site in the default browser after `serve` finishes the initial generation. Use `--open-browser false` to turn it off. |
 
 `--host` and `--port` have no effect on the generated site produced by `build`.
 

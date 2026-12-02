@@ -1,6 +1,5 @@
 package ba.sake.flatmark.cli
 
-import java.net.URI
 import scala.util.control.NonFatal
 import org.slf4j.LoggerFactory
 
@@ -21,7 +20,7 @@ object BrowserOpener {
     s"http://${browsableHost}:${port}"
   }
 
-  /** Returns the OS command used to open a URL when java.awt.Desktop is not available. */
+  /** Returns the OS command that opens a URL in the default browser. */
   def fallbackCommand(osName: String, url: String): Option[Seq[String]] = {
     val os = osName.toLowerCase
     if os.contains("mac") || os.contains("darwin") then Some(Seq("open", url))
@@ -51,38 +50,20 @@ object BrowserOpener {
     thread.start()
   }
 
-  private def doOpen(url: String, osName: String): Unit = {
-    val openedWithDesktop =
-      try {
-        if !java.awt.GraphicsEnvironment.isHeadless && java.awt.Desktop.isDesktopSupported then {
-          val desktop = java.awt.Desktop.getDesktop
-          if desktop.isSupported(java.awt.Desktop.Action.BROWSE) then {
-            desktop.browse(URI.create(url))
-            true
-          } else false
-        } else false
-      } catch {
-        // LinkageError covers missing AWT libs (e.g. some native images / minimal JREs)
-        case e @ (NonFatal(_) | _: LinkageError) =>
-          logger.debug(s"java.awt.Desktop could not open browser: ${e}")
-          false
-      }
-    if openedWithDesktop then logger.info(s"Opened ${url} in your browser")
-    else
-      fallbackCommand(osName, url) match {
-        case Some(cmd) =>
-          try {
-            new ProcessBuilder(cmd*)
-              .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-              .redirectError(ProcessBuilder.Redirect.DISCARD)
-              .start()
-            logger.info(s"Opened ${url} in your browser")
-          } catch {
-            case NonFatal(e) =>
-              logger.info(s"Could not open a browser (${e.getMessage}). Open ${url} manually.")
-          }
-        case None =>
-          logger.info(s"Could not open a browser on '${osName}'. Open ${url} manually.")
-      }
-  }
+  private def doOpen(url: String, osName: String): Unit =
+    fallbackCommand(osName, url) match {
+      case Some(cmd) =>
+        try {
+          new ProcessBuilder(cmd*)
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            .redirectError(ProcessBuilder.Redirect.DISCARD)
+            .start()
+          logger.info(s"Opened ${url} in your browser")
+        } catch {
+          case NonFatal(e) =>
+            logger.info(s"Could not open a browser (${e.getMessage}). Open ${url} manually.")
+        }
+      case None =>
+        logger.info(s"Could not open a browser on '${osName}'. Open ${url} manually.")
+    }
 }
