@@ -19,7 +19,7 @@ private[generation] object SiteSourceLoader {
     val contentFolder = siteRootFolder / "content"
     val files = loadContentFiles(contentFolder)
     val pageConfigs = files.map { file =>
-      val config = parseConfig(file, os.read(file))
+      val config = parseConfig(s"content/${file.relativeTo(contentFolder)}", os.read(file))
       validatePageConfig(file, config)
       file -> config
     }.toMap

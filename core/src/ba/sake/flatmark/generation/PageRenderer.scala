@@ -207,11 +207,16 @@ private[generation] final class PageRenderer(
       page = contentContext.page.copy(content = contentHtml, text = contentDocument.text(), toc = toc)
     )
 
-    os.write.over(
-      outputFolder / layoutContext.page.rootRelPath,
-      renderLayout(layoutContext, locale),
-      createFolders = true
-    )
+    val html =
+      try renderLayout(layoutContext, locale)
+      catch {
+        case e: FlatmarkException =>
+          throw FlatmarkException(
+            s"${e.getMessage}\n  (layout '${layoutContext.page.layout}' rendering content/${relativePath})",
+            e
+          )
+      }
+    os.write.over(outputFolder / layoutContext.page.rootRelPath, html, createFolders = true)
     logger.debug(s"Rendered templated file: ${file}")
     layoutContext
   }

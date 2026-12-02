@@ -32,12 +32,17 @@ final class FlatmarkGenerator(
       logger.info("Site generated successfully")
       true
     } catch {
+      // expected problems (broken templates, bad front matter...) are reported without a stack trace
+      case e: FlatmarkException =>
+        logger.error(s"Site generation failed:\n${e.getMessage}")
+        logger.debug("Stack trace", e)
+        false
       case NonFatal(e) =>
         logger.error("Error during site generation", e)
         false
     }
 
-  private def generateOrThrow(siteRootFolder: os.Path, useCache: Boolean): Unit = {
+  private[flatmark] def generateOrThrow(siteRootFolder: os.Path, useCache: Boolean): Unit = {
     logger.info(s"Generating site in '${siteRootFolder}'")
     if !os.exists(siteRootFolder) then throw FlatmarkException(s"Site root folder does not exist: ${siteRootFolder}")
     if !os.isDir(siteRootFolder) then throw FlatmarkException(s"Site root is not a folder: ${siteRootFolder}")

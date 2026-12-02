@@ -9,6 +9,14 @@ object FrontMatterUtils {
     * matter, content without front matter).
     */
   def extract(templateRaw: String): (String, String) = {
+    val (yaml, content, _) = extractWithLineOffset(templateRaw)
+    (yaml, content)
+  }
+
+  /** Like [[extract]], plus the number of lines before the content in `templateRaw` (front matter and blank lines), so
+    * line numbers reported for the content can be mapped back to the file.
+    */
+  def extractWithLineOffset(templateRaw: String): (String, String, Int) = {
     var hasYamlFrontMatter = false
     var firstTripleDashIndex = -1
     var secondTripleDashIndex = -1
@@ -36,11 +44,10 @@ object FrontMatterUtils {
       val yaml = templateRaw.linesIterator
         .slice(firstTripleDashIndex + 1, firstTripleDashIndex + 1 + secondTripleDashIndex - firstTripleDashIndex - 1)
         .mkString("\n")
-      val content = templateRaw.linesIterator
-        .drop(secondTripleDashIndex + 1)
-        .mkString("\n")
-        .trim
-      (yaml, content)
-    } else ("", templateRaw)
+      val afterFrontMatter = templateRaw.linesIterator.drop(secondTripleDashIndex + 1).toSeq
+      val leadingBlankLines = afterFrontMatter.takeWhile(_.trim.isEmpty).size
+      val content = afterFrontMatter.mkString("\n").trim
+      (yaml, content, secondTripleDashIndex + 1 + leadingBlankLines)
+    } else ("", templateRaw, 0)
   }
 }

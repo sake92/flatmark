@@ -103,7 +103,7 @@ case class PaginationConfig(
 ) derives YamlCodec
 
 // TODO pass in just YAML
-private[flatmark] def parseConfig(file: os.Path, mdTemplateRaw: String): PageConfig = {
+private[flatmark] def parseConfig(displayPath: String, mdTemplateRaw: String): PageConfig = {
   val (rawYaml, _) = FrontMatterUtils.extract(mdTemplateRaw)
   if rawYaml.trim.isEmpty then PageConfig()
   else
@@ -111,7 +111,7 @@ private[flatmark] def parseConfig(file: os.Path, mdTemplateRaw: String): PageCon
       .as[PageConfig]
       .left
       .map { error =>
-        throw FlatmarkException(s"Failed to parse YAML front matter in file '$file': ${error.getMessage}")
+        throw FlatmarkException(s"${displayPath}: invalid YAML front matter: ${error.getMessage}")
       }
       .getOrElse(PageConfig())
 }
