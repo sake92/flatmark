@@ -18,15 +18,13 @@ class FlatmarkTemplateHandler(
 
   private val logger = LoggerFactory.getLogger(getClass.getName)
 
-  private val resourceFolders = Seq(
-    siteRootFolder / "_layouts",
-    siteRootFolder / "_includes"
-  ) ++ themeFolder.toSeq.flatMap { tf =>
-    Seq(
-      tf / "_layouts",
-      tf / "_includes"
-    )
-  }
+  // Lookup order for {% include %} and {% extends %}: includes before layouts, so an include is never shadowed by a
+  // same-named layout (e.g. "tags.html"); site before theme. The root folders come last, which allows explicit paths
+  // like "_includes/tags.html" or "_layouts/base.html".
+  private val resourceFolders =
+    Seq(siteRootFolder / "_includes", siteRootFolder / "_layouts") ++
+      themeFolder.toSeq.flatMap(tf => Seq(tf / "_includes", tf / "_layouts")) ++
+      Seq(siteRootFolder) ++ themeFolder.toSeq
 
   private val jinjava = new Jinjava()
   jinjava.setResourceLocator(

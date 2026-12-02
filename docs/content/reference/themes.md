@@ -59,5 +59,10 @@ Supported URL schemes are `http` and `https`.
 Site-level `_layouts/` and `_includes/` are searched before their theme counterparts. A site layout or include with the
 same relative path therefore overrides the theme file.
 
+`{% raw %}{% include %}{% endraw %}` and `{% raw %}{% extends %}{% endraw %}` look up a name in this order: site `_includes/`, site `_layouts/`, theme
+`_includes/`, theme `_layouts/`. An include therefore wins over a layout with the same name. To pick one explicitly,
+use its folder in the path, for example `{% raw %}{% include "_includes/tags.html" %}{% endraw %}` or
+`{% raw %}{% extends "_layouts/base.html" %}{% endraw %}`.
+
 Theme static assets are copied first and site `static/` assets second. A site asset replaces a theme asset at the same
 output path.

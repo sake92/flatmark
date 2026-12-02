@@ -231,6 +231,33 @@ class GenerationSuite extends munit.FunSuite {
     assert(html.contains("""href="https://example.com/docs/about.html""""), html)
   }
 
+  test("includes win over same-named layouts, and explicit _includes/ and _layouts/ paths work") {
+    val siteRoot = site()
+    os.write(
+      siteRoot / "_layouts/base.html",
+      "<!doctype html><html><body>{% block content %}{% endblock %}</body></html>",
+      createFolders = true
+    )
+    os.write(siteRoot / "_layouts/tags.html", "LAYOUT")
+    os.write(siteRoot / "_includes/tags.html", "<span id=include>INCLUDE</span>", createFolders = true)
+    os.write(
+      siteRoot / "_layouts/page.html",
+      """{% extends "base.html" %}{% block content %}{{ page.content }}{% include "tags.html" %}<span id=explicit>{% include "_layouts/tags.html" %}</span>{% endblock %}"""
+    )
+    os.write(
+      siteRoot / "_layouts/index.html",
+      """{% extends "_layouts/base.html" %}{% block content %}{{ page.content }}{% endblock %}"""
+    )
+    os.write(siteRoot / "content/index.md", "# Home", createFolders = true)
+    os.write(siteRoot / "content/page.md", "# Page")
+
+    assert(generate(siteRoot))
+    val page = Jsoup.parse(os.read(siteRoot / "_site/page.html"))
+    assertEquals(page.select("#include").text, "INCLUDE")
+    assertEquals(page.select("#explicit").text, "LAYOUT")
+    assert(os.read(siteRoot / "_site/index.html").contains("Home"))
+  }
+
   private def site(config: String = "theme:\n  enabled: false\nsearch:\n  enabled: false\n"): os.Path = {
     val root = os.temp.dir(prefix = "flatmark-generation-")
     os.write(root / "_config.yaml", config)
