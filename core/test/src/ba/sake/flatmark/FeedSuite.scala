@@ -27,6 +27,8 @@ class FeedSuite extends munit.FunSuite {
       |    label: Blog
       |  docs:
       |    label: Docs
+      |feed:
+      |  enabled: true
       |""".stripMargin
 
   test("site-wide Atom and RSS feeds are valid XML with newest items first") {
@@ -74,7 +76,7 @@ class FeedSuite extends munit.FunSuite {
   }
 
   test("category feeds contain only that category and respect the limit") {
-    val siteRoot = site(blogConfig + "feed:\n  limit: 1\n")
+    val siteRoot = site(blogConfig + "  limit: 1\n")
     writeBlog(siteRoot)
 
     assert(generate(siteRoot))
@@ -93,7 +95,7 @@ class FeedSuite extends munit.FunSuite {
   }
 
   test("full content is included with absolute links") {
-    val siteRoot = site(blogConfig + "feed:\n  full_content: true\n  categories: false\n")
+    val siteRoot = site(blogConfig + "  full_content: true\n  categories: false\n")
     writeBlog(siteRoot)
 
     assert(generate(siteRoot))
@@ -120,6 +122,8 @@ class FeedSuite extends munit.FunSuite {
     val siteRoot = site(
       """lang: bs
         |base_url: https://example.com
+        |feed:
+        |  enabled: true
         |theme:
         |  enabled: false
         |search:
@@ -177,7 +181,7 @@ class FeedSuite extends munit.FunSuite {
     assert(home.contains("""href="https://example.com/site/blog/feed.xml""""), home)
   }
 
-  test("feeds are skipped without an absolute base URL, or when disabled") {
+  test("feeds are off by default, and skipped when disabled or without an absolute base URL") {
     val noBaseUrl = site(blogConfig.replace("base_url: https://example.com/site/\n", ""))
     writeBlog(noBaseUrl)
     writeLayouts(noBaseUrl, index = "<html><body>feed={{ site.feed.enabled }}</body></html>")
@@ -186,11 +190,17 @@ class FeedSuite extends munit.FunSuite {
     assert(!os.exists(noBaseUrl / "_site/rss.xml"))
     assert(os.read(noBaseUrl / "_site/index.html").contains("feed=false"))
 
-    val disabled = site(blogConfig + "feed:\n  enabled: false\n")
+    val disabled = site(blogConfig.replace("feed:\n  enabled: true\n", "feed:\n  enabled: false\n"))
     writeBlog(disabled)
     assert(generate(disabled))
     assert(!os.exists(disabled / "_site/feed.xml"))
     assert(!os.exists(disabled / "_site/blog/rss.xml"))
+
+    val byDefault = site(blogConfig.replace("feed:\n  enabled: true\n", ""))
+    writeBlog(byDefault)
+    assert(generate(byDefault))
+    assert(!os.exists(byDefault / "_site/feed.xml"))
+    assert(!os.exists(byDefault / "_site/blog/rss.xml"))
   }
 
   test("a static file at a feed path takes precedence and an invalid limit fails the build") {
@@ -201,7 +211,7 @@ class FeedSuite extends munit.FunSuite {
     assertEquals(os.read(siteRoot / "_site/feed.xml"), "custom")
     assert(os.exists(siteRoot / "_site/rss.xml"))
 
-    val invalid = site(blogConfig + "feed:\n  limit: 0\n")
+    val invalid = site(blogConfig + "  limit: 0\n")
     writeBlog(invalid)
     assert(!generate(invalid))
   }

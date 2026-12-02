@@ -38,7 +38,7 @@ case class SearchConfig(
 ) derives YamlCodec
 
 case class FeedConfig(
-    enabled: Boolean = true,
+    enabled: Boolean = false,
     limit: Int = 20,
     full_content: Boolean = false,
     categories: Boolean = true

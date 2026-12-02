@@ -85,13 +85,13 @@ See the [themes reference](/reference/themes.html) for source URL parameters and
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `feed.enabled` | boolean | `true` | Generates Atom (`feed.xml`) and RSS 2.0 (`rss.xml`) feeds. Requires an absolute `base_url`. |
+| `feed.enabled` | boolean | `false` | Generates Atom (`feed.xml`) and RSS 2.0 (`rss.xml`) feeds. Off by default. Requires an absolute `base_url`. |
 | `feed.limit` | positive integer | `20` | Maximum number of items in each feed. |
 | `feed.full_content` | boolean | `false` | Adds the full rendered HTML of each page (Atom `content`, RSS `content:encoded`). |
 | `feed.categories` | boolean | `true` | Also generates a feed for each category. |
 
 Feeds contain absolute URLs, so `base_url` (or `FLATMARK_BASE_URL`) must be an absolute `http` or `https` URL. When it
-is missing, Flatmark skips the feeds and notes this in the build log. See the [feeds how-to](/howtos/feeds.html) for output paths.
+is missing, Flatmark skips the feeds and logs a warning. See the [feeds how-to](/howtos/feeds.html) for output paths.
 
 ### Categories and tags
 

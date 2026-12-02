@@ -35,9 +35,9 @@ private[generation] final class FeedGenerator(siteConfig: SiteConfig, outputFold
     if siteConfig.feed.enabled then
       FeedRoutes.absoluteBaseUrl(siteConfig) match {
         case None =>
-          logger.info(
-            "No Atom/RSS feeds: they need absolute URLs, so set an absolute http(s) 'base_url' in _config.yaml " +
-              "or the FLATMARK_BASE_URL environment variable."
+          logger.warn(
+            "feed.enabled is true, but no feeds were generated: they need absolute URLs, so set an absolute " +
+              "http(s) 'base_url' in _config.yaml or the FLATMARK_BASE_URL environment variable."
           )
         case Some(baseUrl) =>
           languages.foreach { language =>

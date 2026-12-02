@@ -5,7 +5,8 @@ description: Generate Atom and RSS feeds for your site, languages and categories
 
 # {{page.title}}
 
-Feeds are enabled by default. They need absolute URLs, so set an absolute `base_url` in `_config.yaml`:
+Feeds are off by default. Turn them on with `feed.enabled: true`. They need absolute URLs, so also set an absolute
+`base_url` in `_config.yaml`:
 
 ```yaml
 base_url: https://example.com
@@ -23,7 +24,7 @@ feed:
 ```
 
 You can also leave `base_url` out and set the `FLATMARK_BASE_URL` environment variable when building.
-Without either, Flatmark generates no feeds and notes this in the build log.
+Without either, Flatmark generates no feeds and logs a warning.
 
 Give every post a `publish_date`. Feeds include only category pages that have one, newest first:
 
