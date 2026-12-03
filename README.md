@@ -5,73 +5,82 @@ Flatmark turns a folder of Markdown, templates, and static assets into a static 
 [Documentation](https://sake92.github.io/flatmark/) · [Releases](https://github.com/sake92/flatmark/releases) ·
 [Examples](examples) · [MIT license](LICENSE)
 
-Flatmark renders syntax highlighting, KaTeX, Mermaid, and Graphviz during the build, so the generated site does not
-need client-side JavaScript for them. It also provides Jinja templates, themes, multilingual routes, YAML data files,
-search indexing, Sass compilation, and a development server with live reload.
+Flatmark renders syntax highlighting, KaTeX math, and Mermaid and Graphviz diagrams during the build, so the generated
+site needs no client-side JavaScript for them. It also provides:
 
-## Quick start
+- Jinja layouts, includes, and themes
+- multilingual routes, YAML data files, tags, and pagination
+- Atom and RSS feeds, social preview images, and search indexing
+- Sass compilation and a link checker
+- a development server with live reload
 
-For Debian or Ubuntu, download and install the `.deb` package:
+## Installation
 
-```shell
-curl -fL https://github.com/sake92/flatmark/releases/download/v0.3.0/flatmark_0.3.0_amd64.deb -o flatmark.deb
-sudo apt install ./flatmark.deb
-```
-
-On macOS, install Flatmark from the Homebrew tap:
+On macOS, install from the Homebrew tap:
 
 ```shell
 brew tap sake92/tap
 brew install --cask flatmark
 ```
 
-The Homebrew cask installs a macOS package and works only on macOS. On Linux, use the package for your distribution.
-
-For other Linux distributions and Windows, download the installer for your platform from the
-[latest release](https://github.com/sake92/flatmark/releases/latest).
-
-Create a site containing one Markdown page:
-
-```text
-my-site/
-└── content/
-    └── index.md
-```
-
-Add a heading to `content/index.md`:
-
-```markdown
-# Hello, Flatmark!
-```
-
-Then start the development server from `my-site/`:
+On Debian or Ubuntu, install the `.deb` package from the latest release:
 
 ```shell
+VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/sake92/flatmark/releases/latest | sed 's|.*/v||')
+curl -fLO "https://github.com/sake92/flatmark/releases/download/v${VERSION}/flatmark_${VERSION}_amd64.deb"
+sudo apt install "./flatmark_${VERSION}_amd64.deb"
+```
+
+On Windows, download and run the `.msi` installer from the
+[latest release](https://github.com/sake92/flatmark/releases/latest).
+
+The installers bundle a Java runtime, so you don't need Java installed. See the
+[installation guide](https://sake92.github.io/flatmark/tutorials/installation.html) for details.
+
+## Quick start
+
+```shell
+flatmark init -i my-site
+cd my-site
 flatmark serve
 ```
 
-Open <http://localhost:5555>. Flatmark rebuilds the site and reloads the browser when a source file changes. Generated
-files are written to `_site/`.
+`init` creates `_config.yaml` and `content/index.md`. `serve` opens <http://localhost:5555> in your browser, and the page
+reloads whenever you save a source file. The first run downloads the default theme and a headless Chrome runtime, so it
+takes a little longer.
 
-The first build may download the default theme and a headless Chrome runtime. Continue with the
-[full quickstart](https://sake92.github.io/flatmark/tutorials/quickstart.html), or consult the
+When the site is ready, build it:
+
+```shell
+flatmark build
+```
+
+Deploy the generated `_site/` folder to any static host. Continue with the
+[quickstart tutorial](https://sake92.github.io/flatmark/tutorials/quickstart.html), or see the
 [CLI reference](https://sake92.github.io/flatmark/reference/cli.html).
 
 ## Documentation
 
-- [Tutorials](https://sake92.github.io/flatmark/tutorials/) provide guided learning paths.
-- [How-to guides](https://sake92.github.io/flatmark/howtos/) solve specific authoring and configuration tasks.
-- [Reference](https://sake92.github.io/flatmark/reference/) documents configuration, templates, Markdown, and the CLI.
-- [Explanation](https://sake92.github.io/flatmark/explanation/) describes Flatmark's build model and design trade-offs.
+- [Tutorials](https://sake92.github.io/flatmark/tutorials/) teach Flatmark step by step.
+- [How-to guides](https://sake92.github.io/flatmark/howtos/) cover specific authoring and configuration tasks.
+- [Reference](https://sake92.github.io/flatmark/reference/) documents the CLI, configuration, Markdown, and templates.
+- [Explanation](https://sake92.github.io/flatmark/explanation/) describes the build model and its design trade-offs.
 
 ## Development
 
-Flatmark uses Mill 0.12.14 and Scala 3.7.0.
+Flatmark is written in Scala 3.10.1 and built with Mill 0.12.17. Use the bundled `./mill` launcher:
 
 ```shell
-./mill -i __.test
-./mill -i cli.jvm.assembly
-./mill -i cli.jvm.run build -i docs
+./mill -i __.test                       # run all tests (SSR tests need Chrome)
+./mill -i cli.jvm.assembly              # build a fat JAR in out/cli/jvm/assembly.dest/out.jar
+./mill -i cli.jvm.run build -i docs     # build the documentation site
+./mill -i cli.jvm.run serve -i docs     # preview the documentation with live reload
+```
+
+Format the code before committing:
+
+```shell
+./mill -i mill.scalalib.scalafmt.ScalafmtModule/reformatAll __.sources
 ```
 
 See [DESIGN.md](DESIGN.md) for the module architecture.

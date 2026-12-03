@@ -1,5 +1,3 @@
-
-
 ---
 title: Reference
 description: Flatmark Reference
@@ -15,7 +13,7 @@ Technical reference for Flatmark's command-line interface, configuration, conten
 set references = [
     { "label": "CLI", "url": "/reference/cli.html" },
     { "label": "Configuration", "url": "/reference/configuration.html" },
-    { "label": "Files layout", "url": "/reference/files-layout.html" },
+    { "label": "File layout", "url": "/reference/files-layout.html" },
     { "label": "Markdown and rendering", "url": "/reference/markdown.html" },
     { "label": "Template Context", "url": "/reference/template-context.html" },
     { "label": "Themes", "url": "/reference/themes.html" },
@@ -23,9 +21,6 @@ set references = [
 ]
 %}
 
-
 {% for ref in references %}
 - [{{ ref.label }}]({{ ref.url }})
 {% endfor %}
-
-

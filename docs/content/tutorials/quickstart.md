@@ -7,32 +7,13 @@ description: Build and serve your first Flatmark site
 
 In this tutorial, you will create a one-page site, preview it with live reload, and produce a deployable build.
 
-## Installation
+## Before you start
 
-On macOS, install Flatmark from the Homebrew tap:
-
-```shell
-brew tap sake92/tap
-brew install --cask flatmark
-```
-
-This cask works only on macOS. On Linux, use the package for your distribution.
-
-On Debian or Ubuntu, download and install the `.deb` package:
-
-```shell
-curl -fL https://github.com/sake92/flatmark/releases/download/v0.3.0/flatmark_0.3.0_amd64.deb -o flatmark.deb
-sudo apt install ./flatmark.deb
-```
-
-For other Linux distributions and Windows, go to the [releases page](https://github.com/sake92/flatmark/releases),
-download the installer for your platform, and install it. Confirm the installation:
+Install Flatmark by following the [installation guide](/tutorials/installation.html), then check that it runs:
 
 ```shell
 flatmark --version
 ```
-
-The command prints the installed Flatmark version.
 
 ## Create the site
 
@@ -74,8 +55,8 @@ Start the development server from the `my-site` folder:
 flatmark serve
 ```
 
-The first run may download the default theme and a compatible headless Chrome runtime. When the initial generation
-finishes, Flatmark opens <http://localhost:5555> in your default browser. You will see the heading and paragraph from
+The first run downloads the default theme and a headless Chrome runtime, so it takes a little longer. When the initial
+generation finishes, Flatmark opens <http://localhost:5555> in your default browser. You will see the heading and paragraph from
 `content/index.md`. If the browser does not open, or you ran `flatmark serve --open-browser false`, open the address yourself.
 
 `_config.yaml` holds site settings such as the name and description. See the

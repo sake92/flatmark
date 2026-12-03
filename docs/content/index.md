@@ -12,7 +12,8 @@ diagrams are rendered during the build, leaving deployable HTML, CSS, images, an
 
 ## Start here
 
-New to Flatmark? Follow the [Quickstart](/tutorials/quickstart.html) to create and serve a small site.
+New to Flatmark? [Install it](/tutorials/installation.html), then follow the [Quickstart](/tutorials/quickstart.html)
+to create and serve a small site.
 
 Already working on a site? Choose the documentation that matches your task:
 
@@ -24,31 +25,25 @@ Already working on a site? Choose the documentation that matches your task:
 ## What Flatmark provides
 
 - CommonMark with tables, footnotes, task lists, and other authoring extensions
-- build-time syntax highlighting, KaTeX, Mermaid, and Graphviz rendering
+- build-time syntax highlighting, KaTeX math, and Mermaid and Graphviz diagrams, with no client-side JavaScript
 - Jinja layouts, includes, data files, pagination, and theme overrides
 - multilingual routes with translation-aware template context
-- generated search indexes
+- tags, Atom and RSS feeds, and social preview images
+- generated search indexes and Sass compilation
+- a link checker for broken links, missing anchors, and missing images
 - a local server with file watching and live reload
 
-## Installation
+## A site at a glance
 
-On Debian or Ubuntu, download and install the `.deb` package:
-
-```shell
-curl -fL https://github.com/sake92/flatmark/releases/download/v0.3.0/flatmark_0.3.0_amd64.deb -o flatmark.deb
-sudo apt install ./flatmark.deb
+```text
+my-site/
+├── _config.yaml      site settings
+├── content/          Markdown pages; folders become URL paths
+│   └── index.md
+├── _layouts/         optional Jinja layouts that override the theme
+├── _data/            optional YAML data files
+└── static/           optional files copied unchanged
 ```
 
-On macOS, install Flatmark from the Homebrew tap:
-
-```shell
-brew tap sake92/tap
-brew install --cask flatmark
-```
-
-The Homebrew cask installs a macOS package and works only on macOS. On Linux, use the package for your distribution.
-
-For other Linux distributions and Windows, download the installer for your platform from the
-[Flatmark releases page](https://github.com/sake92/flatmark/releases).
-
-The first build may download the default theme and a compatible headless Chrome runtime.
+`flatmark serve` previews the site with live reload, and `flatmark build` writes the deployable site to `_site/`.
+See [File layout](/reference/files-layout.html) for every folder Flatmark recognizes.
