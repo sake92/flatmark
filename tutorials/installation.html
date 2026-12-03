@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Install the Flatmark command-line tool">
+  <title>Installation | Flatmark Docs</title>
+  <link rel="canonical" href="https://sake92.github.io/flatmark/tutorials/installation.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Installation">
+  <meta property="og:description" content="Install the Flatmark command-line tool">
+  <meta property="og:url" content="https://sake92.github.io/flatmark/tutorials/installation.html">
+  <meta property="og:site_name" content="Flatmark Docs">
+  <meta property="og:locale" content="en">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Installation">
+  <meta name="twitter:description" content="Install the Flatmark command-line tool">
+  <link rel="shortcut icon" href="https://sake92.github.io/flatmark/images/favicon.png" type="image/png">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css" media="(prefers-color-scheme: dark)" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-light.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.conditional.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://sake92.github.io/flatmark/styles/default.css">
+ </head>
+ <body>
+  <header class="pico container">
+   <nav aria-label="Main navigation">
+    <a href="https://sake92.github.io/flatmark/">Flatmark Docs</a>
+    <div>
+     <a href="https://sake92.github.io/flatmark/tutorials">Tutorials</a> <a href="https://sake92.github.io/flatmark/howtos">How-to guides</a> <a href="https://sake92.github.io/flatmark/reference">Reference</a> <a href="https://sake92.github.io/flatmark/explanation">Explanation</a>
+    </div>
+    <form action="https://sake92.github.io/flatmark/search/results.html" method="get" role="search">
+     <input name="q" type="search" placeholder="Search" aria-label="Search this site">
+    </form>
+   </nav>
+  </header>
+  <script>
+for (const link of document.querySelectorAll('body > header > nav > div > a')) {
+    const path = new URL(link.href).pathname.replace(/\/$/, '');
+    const current = window.location.pathname;
+    if (current === path || current.startsWith(path + '/')) link.setAttribute('aria-current', 'page');
+}
+</script>
+  <main class="pico container">
+   <div>
+    <div class="content">
+     <h1 id="installation">Installation<a href="#installation" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h1>
+     <p>Flatmark ships as a native installer for each platform. Each installer bundles its own Java runtime, so you don't need to install Java separately.</p>
+     <h2 id="macos-homebrew">macOS (Homebrew)<a href="#macos-homebrew" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <pre><code class="language-shell hljs" data-highlighted="yes">brew tap sake92/tap
+brew install --cask flatmark
+</code></pre>
+     <p>The cask installs the macOS package for Apple Silicon. It does not work on Linux.</p>
+     <h2 id="debian-and-ubuntu">Debian and Ubuntu<a href="#debian-and-ubuntu" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Download the <code>.deb</code> package for the latest release and install it:</p>
+     <pre><code class="language-shell hljs" data-highlighted="yes">VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/sake92/flatmark/releases/latest | sed 's|.*/v||')
+curl -fLO "https://github.com/sake92/flatmark/releases/download/v${VERSION}/flatmark_${VERSION}_amd64.deb"
+sudo apt install "./flatmark_${VERSION}_amd64.deb"
+</code></pre>
+     <h2 id="windows">Windows<a href="#windows" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Download <code>flatmark-&lt;version&gt;.0.msi</code> from the <a href="https://github.com/sake92/flatmark/releases/latest">latest release</a> and run it. The installer adds Flatmark to your <code>PATH</code>. Open a new terminal afterwards so the change takes effect.</p>
+     <h2 id="verify-the-installation">Verify the installation<a href="#verify-the-installation" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <pre><code class="language-shell hljs" data-highlighted="yes">flatmark --version
+</code></pre>
+     <p>The command prints the installed version.</p>
+     <h2 id="first-run">First run<a href="#first-run" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>On its first build, Flatmark downloads two things and caches them for later builds:</p>
+     <ul>
+      <li>the default theme, from its Git repository</li>
+      <li>a headless Chrome runtime, used to render code highlighting, math, and diagrams at build time</li>
+     </ul>
+     <p>The first build therefore needs network access and takes longer than later builds.</p>
+     <p>Next, follow the <a href="https://sake92.github.io/flatmark/tutorials/quickstart.html">Quickstart</a> to create your first site.</p>
+    </div>
+    <aside aria-label="On this page">
+     <details open>
+      <summary>On this page</summary>
+      <nav aria-label="Table of contents">
+       <ul>
+        <li><a href="#installation">Installation</a>
+         <ul>
+          <li><a href="#macos-homebrew">macOS (Homebrew)</a></li>
+          <li><a href="#debian-and-ubuntu">Debian and Ubuntu</a></li>
+          <li><a href="#windows">Windows</a></li>
+          <li><a href="#verify-the-installation">Verify the installation</a></li>
+          <li><a href="#first-run">First run</a></li>
+         </ul></li>
+       </ul>
+      </nav>
+     </details>
+    </aside>
+   </div>
+  </main>
+  <footer class="pico container">Flatmark Docs</footer>
+  <script>
+if (window.matchMedia('(max-width: 850px)').matches) {
+    document.querySelectorAll('body > main > div > aside > details').forEach(details => { details.open = false; });
+}
+</script>
+  <script src="https://sake92.github.io/flatmark/scripts/code-copy.js"></script>
+ </body>
+</html>

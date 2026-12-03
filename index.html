@@ -51,7 +51,7 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
      <h1 id="flatmark">Flatmark<a href="#flatmark" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h1>
      <p>Flatmark turns a folder of Markdown, templates, and static assets into a static website. Code highlighting, math, and diagrams are rendered during the build, leaving deployable HTML, CSS, images, and other static files in <code>_site/</code>.</p>
      <h2 id="start-here">Start here<a href="#start-here" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <p>New to Flatmark? Follow the <a href="https://sake92.github.io/flatmark/tutorials/quickstart.html">Quickstart</a> to create and serve a small site.</p>
+     <p>New to Flatmark? <a href="https://sake92.github.io/flatmark/tutorials/installation.html">Install it</a>, then follow the <a href="https://sake92.github.io/flatmark/tutorials/quickstart.html">Quickstart</a> to create and serve a small site.</p>
      <p>Already working on a site? Choose the documentation that matches your task:</p>
      <ul>
       <li><a href="https://sake92.github.io/flatmark/tutorials/">Tutorials</a> — learn Flatmark by building a site step by step.</li>
@@ -62,24 +62,24 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
      <h2 id="what-flatmark-provides">What Flatmark provides<a href="#what-flatmark-provides" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <ul>
       <li>CommonMark with tables, footnotes, task lists, and other authoring extensions</li>
-      <li>build-time syntax highlighting, KaTeX, Mermaid, and Graphviz rendering</li>
+      <li>build-time syntax highlighting, KaTeX math, and Mermaid and Graphviz diagrams, with no client-side JavaScript</li>
       <li>Jinja layouts, includes, data files, pagination, and theme overrides</li>
       <li>multilingual routes with translation-aware template context</li>
-      <li>generated search indexes</li>
+      <li>tags, Atom and RSS feeds, and social preview images</li>
+      <li>generated search indexes and Sass compilation</li>
+      <li>a link checker for broken links, missing anchors, and missing images</li>
       <li>a local server with file watching and live reload</li>
      </ul>
-     <h2 id="installation">Installation<a href="#installation" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <p>On Debian or Ubuntu, download and install the <code>.deb</code> package:</p>
-     <pre><code class="language-shell hljs" data-highlighted="yes">curl -fL https://github.com/sake92/flatmark/releases/download/v0.3.0/flatmark_0.3.0_amd64.deb -o flatmark.deb
-sudo apt install ./flatmark.deb
+     <h2 id="a-site-at-a-glance">A site at a glance<a href="#a-site-at-a-glance" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <pre><code class="language-text hljs language-plaintext" data-highlighted="yes">my-site/
+├── _config.yaml      site settings
+├── content/          Markdown pages; folders become URL paths
+│   └── index.md
+├── _layouts/         optional Jinja layouts that override the theme
+├── _data/            optional YAML data files
+└── static/           optional files copied unchanged
 </code></pre>
-     <p>On macOS, install Flatmark from the Homebrew tap:</p>
-     <pre><code class="language-shell hljs" data-highlighted="yes">brew tap sake92/tap
-brew install --cask flatmark
-</code></pre>
-     <p>The Homebrew cask installs a macOS package and works only on macOS. On Linux, use the package for your distribution.</p>
-     <p>For other Linux distributions and Windows, download the installer for your platform from the <a href="https://github.com/sake92/flatmark/releases">Flatmark releases page</a>.</p>
-     <p>The first build may download the default theme and a compatible headless Chrome runtime.</p>
+     <p><code>flatmark serve</code> previews the site with live reload, and <code>flatmark build</code> writes the deployable site to <code>_site/</code>. See <a href="https://sake92.github.io/flatmark/reference/files-layout.html">File layout</a> for every folder Flatmark recognizes.</p>
     </div>
     <aside aria-label="On this page">
      <details open>
@@ -90,7 +90,7 @@ brew install --cask flatmark
          <ul>
           <li><a href="#start-here">Start here</a></li>
           <li><a href="#what-flatmark-provides">What Flatmark provides</a></li>
-          <li><a href="#installation">Installation</a></li>
+          <li><a href="#a-site-at-a-glance">A site at a glance</a></li>
          </ul></li>
        </ul>
       </nav>

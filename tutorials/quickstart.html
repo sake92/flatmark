@@ -50,20 +50,10 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
     <div class="content">
      <h1 id="quickstart">Quickstart<a href="#quickstart" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h1>
      <p>In this tutorial, you will create a one-page site, preview it with live reload, and produce a deployable build.</p>
-     <h2 id="installation">Installation<a href="#installation" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <p>On macOS, install Flatmark from the Homebrew tap:</p>
-     <pre><code class="language-shell hljs" data-highlighted="yes">brew tap sake92/tap
-brew install --cask flatmark
-</code></pre>
-     <p>This cask works only on macOS. On Linux, use the package for your distribution.</p>
-     <p>On Debian or Ubuntu, download and install the <code>.deb</code> package:</p>
-     <pre><code class="language-shell hljs" data-highlighted="yes">curl -fL https://github.com/sake92/flatmark/releases/download/v0.3.0/flatmark_0.3.0_amd64.deb -o flatmark.deb
-sudo apt install ./flatmark.deb
-</code></pre>
-     <p>For other Linux distributions and Windows, go to the <a href="https://github.com/sake92/flatmark/releases">releases page</a>, download the installer for your platform, and install it. Confirm the installation:</p>
+     <h2 id="before-you-start">Before you start<a href="#before-you-start" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>Install Flatmark by following the <a href="https://sake92.github.io/flatmark/tutorials/installation.html">installation guide</a>, then check that it runs:</p>
      <pre><code class="language-shell hljs" data-highlighted="yes">flatmark --version
 </code></pre>
-     <p>The command prints the installed Flatmark version.</p>
      <h2 id="create-the-site">Create the site<a href="#create-the-site" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <p>Create a new site in a folder named <code>my-site</code>:</p>
      <pre><code class="language-shell hljs" data-highlighted="yes">flatmark init -i my-site
@@ -90,7 +80,7 @@ Edit <span class="hljs-code">`content/index.md`</span> and save to see your chan
      <p>Start the development server from the <code>my-site</code> folder:</p>
      <pre><code class="language-shell hljs" data-highlighted="yes">flatmark serve
 </code></pre>
-     <p>The first run may download the default theme and a compatible headless Chrome runtime. When the initial generation finishes, Flatmark opens <a href="http://localhost:5555">http://localhost:5555</a> in your default browser. You will see the heading and paragraph from <code>content/index.md</code>. If the browser does not open, or you ran <code>flatmark serve --open-browser false</code>, open the address yourself.</p>
+     <p>The first run downloads the default theme and a headless Chrome runtime, so it takes a little longer. When the initial generation finishes, Flatmark opens <a href="http://localhost:5555">http://localhost:5555</a> in your default browser. You will see the heading and paragraph from <code>content/index.md</code>. If the browser does not open, or you ran <code>flatmark serve --open-browser false</code>, open the address yourself.</p>
      <p><code>_config.yaml</code> holds site settings such as the name and description. See the <a href="https://sake92.github.io/flatmark/reference/configuration.html">configuration reference</a> for all options.</p>
      <p>Change the heading in <code>content/index.md</code> and save the file. Flatmark rebuilds the site and reloads the page in your browser.</p>
      <p>Stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
@@ -108,7 +98,7 @@ Edit <span class="hljs-code">`content/index.md`</span> and save to see your chan
        <ul>
         <li><a href="#quickstart">Quickstart</a>
          <ul>
-          <li><a href="#installation">Installation</a></li>
+          <li><a href="#before-you-start">Before you start</a></li>
           <li><a href="#create-the-site">Create the site</a></li>
           <li><a href="#preview-the-site">Preview the site</a></li>
           <li><a href="#create-a-production-build">Create a production build</a></li>
