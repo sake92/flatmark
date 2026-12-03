@@ -4,20 +4,38 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version'
+        description: 'Release version, e.g. 0.4.0 (a leading "v" is stripped)'
         required: true
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.normalize.outputs.version }}
+    steps:
+      # deb and msi versions must start with a digit, so "v0.4.0" becomes "0.4.0"
+      - id: normalize
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          VERSION="${INPUT_VERSION#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must be MAJOR.MINOR.PATCH, e.g. 0.4.0 (got '$INPUT_VERSION')"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
   build-installer:
+    needs: version
     runs-on: ${{ matrix.os }}
     env:
-      VERSION: ${{ github.event.inputs.version }}
+      VERSION: ${{ needs.version.outputs.version }}
     strategy:
       matrix:
         include:
           - os: ubuntu-22.04
             mill-module: ubuntu
-            installer-name: flatmark_${{ github.event.inputs.version }}_amd64.deb
+            installer-name: flatmark_${{ needs.version.outputs.version }}_amd64.deb
             artifact-name: flatmark-installer-deb-x64
           # macos is hardcoded to 1.0.0 for now
           - os: macos-latest
@@ -26,7 +44,7 @@ jobs:
             artifact-name: flatmark-installer-macos-arm64
           - os: windows-latest
             mill-module: windows
-            installer-name: flatmark-${{ github.event.inputs.version }}.0.msi
+            installer-name: flatmark-${{ needs.version.outputs.version }}.0.msi
             artifact-name: flatmark-installer-windows-x64
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +53,7 @@ jobs:
       - uses: actions/setup-java@v3
         with:
           distribution: 'zulu'
-          java-version: 24
+          java-version: 25
       - run: |
           ./mill -i show cli.${{ matrix.mill-module }}.jpackageAppImage2
       - name: Upload ${{ matrix.artifact-name }}
@@ -46,6 +64,7 @@ jobs:
           retention-days: 1
 
   build-assembly-jar:
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +73,7 @@ jobs:
       - uses: actions/setup-java@v3
         with:
           distribution: 'temurin'
-          java-version: 11
+          java-version: 25
       - run: |
           ./mill -i cli.jvm.assembly
           cp out/cli/jvm/assembly.dest/out.jar flatmark
@@ -73,7 +92,7 @@ jobs:
           retention-days: 1
 
   release:
-    needs: [build-installer, build-assembly-jar]
+    needs: [version, build-installer, build-assembly-jar]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -87,12 +106,12 @@ jobs:
           pattern: flatmark-*
           merge-multiple: true
           path: release-artifacts
-      - name: Release ${{ github.event.inputs.version }}
+      - name: Release ${{ needs.version.outputs.version }}
         uses: jreleaser/release-action@v2
         with:
           arguments: full-release
         env:
-          JRELEASER_PROJECT_VERSION: ${{ github.event.inputs.version }}
+          JRELEASER_PROJECT_VERSION: ${{ needs.version.outputs.version }}
           JRELEASER_OUTPUT_DIRECTORY: jreleaser_out
           JRELEASER_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           JRELEASER_HOMEBREW_GITHUB_TOKEN: ${{ secrets.JRELEASER_HOMEBREW_GITHUB_TOKEN }}
