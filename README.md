@@ -74,4 +74,4 @@ Flatmark uses Mill 0.12.14 and Scala 3.7.0.
 ./mill -i cli.jvm.run build -i docs
 ```
 
-See [DESIGN.md](DESIGN.md) for the module architecture and [DEV.md](DEV.md) for native-image development notes.
+See [DESIGN.md](DESIGN.md) for the module architecture.

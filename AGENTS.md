@@ -65,7 +65,7 @@ cli  ──depends-on──>  core ──depends-on──>  ssr
 
 - **`docs/`** is itself a Flatmark site (the tool dogfoods itself). To build: `./mill -i cli.jvm.run build -i docs`
 - **`examples/`** has 6 sample projects: `simple`, `multilang`, `local-theme`, `data-file`, `minimal`, `empty`.
-- **`DESIGN.md`** covers the architectural rationale. **`DEV.md`** has GraalVM native-image metadata generation steps. **`TODO.md`** is the informal roadmap.
+- **`DESIGN.md`** covers the architectural rationale. **`TODO.md`** is the informal roadmap.
 
 ## Code style
 
