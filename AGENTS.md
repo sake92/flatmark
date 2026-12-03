@@ -28,13 +28,13 @@ Always format before committing. The CI doesn't enforce it (no format check), bu
 cli  ──depends-on──>  core ──depends-on──>  ssr
   │                     (Jinja, CommonMark)   (Selenium/Chrome headless)
   └──depends-on──>  swebserver
-                      (Undertow + file-watch + WebSocket live-reload)
+                      (sharaf-potateh + file-watch + SSE live-reload)
 ```
 
 - **`cli/`** — CLI entrypoint (`ba.sake.flatmark.cli.Main`). Subcommands: `build` (generate site), `serve` (dev server with live-reload), `version`.
 - **`core/`** — Site generation engine. Parses markdown (CommonMark), renders templates (Jinja), resolves themes, generates search index.
 - **`ssr/`** — Server-side rendering via headless browser. Code highlighting (highlight.js), math (KaTeX), Mermaid/Graphviz diagrams. **Requires Chrome + Selenium.**
-- **`swebserver/`** — Standalone static file server with WebSocket live-reload (separate package: `ba.sake.swebserver`).
+- **`swebserver/`** — Standalone static file server with live-reload over Server-Sent Events (separate package: `ba.sake.swebserver`).
 - **`ssr-bundles/`** — JS bundles for the SSR browser. Built with **Bun** (`bun build index.mjs --outdir .`).
 
 ## Testing

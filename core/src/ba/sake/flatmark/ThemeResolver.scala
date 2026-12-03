@@ -1,7 +1,6 @@
 package ba.sake.flatmark
 
 import scala.jdk.CollectionConverters.*
-import io.undertow.util.QueryParameterUtils
 import org.slf4j.LoggerFactory
 import ba.sake.querson.*
 
@@ -25,12 +24,7 @@ object ThemeResolver {
         folder
       case "http" | "https" =>
         logger.debug(s"Using remote theme from URL: ${themeSource}")
-        val qp = QueryParameterUtils
-          .parseQueryString(parsedUri.getQuery, "utf-8")
-          .asScala
-          .map((k, v) => k -> v.asScala.toSeq)
-          .toMap
-          .parseQueryStringMap[ThemeUrlQP]
+        val qp = sttp.model.Uri.unsafeParse(themeSource).params.toMultiMap.parseQueryStringMap[ThemeUrlQP]
         val themeHash =
           s"${parsedUri.getScheme}-${parsedUri.getHost}${parsedUri.getPath}-${HashUtils.generate(themeSource)}"
             .replace("/", "-")

@@ -113,7 +113,7 @@ object core extends ScalaModule {
 object swebserver extends ScalaModule {
   def scalaVersion = "3.10.1"
   def ivyDeps = Agg(
-    ivy"io.undertow:undertow-core:2.4.3.Final",
+    ivy"ba.sake::sharaf-potateh:0.24.0",
     ivy"com.lihaoyi::mainargs:0.7.8",
     ivy"com.lihaoyi::os-lib-watch:0.11.10",
     ivy"org.slf4j:slf4j-api:2.0.20"
@@ -128,7 +128,7 @@ object swebserver extends ScalaModule {
 object ssr extends ScalaModule {
   def scalaVersion = "3.10.1"
   def ivyDeps = Agg(
-    ivy"ba.sake::sharaf-undertow:0.24.0",
+    ivy"ba.sake::sharaf-potateh:0.24.0",
     ivy"org.seleniumhq.selenium:selenium-chrome-driver:4.54.0",
     ivy"org.seleniumhq.selenium:selenium-support:4.54.0",
     ivy"org.slf4j:slf4j-api:2.0.20"

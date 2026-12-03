@@ -13,7 +13,7 @@ Bundled with `bun build .\index.mjs --outdir .`
 http://localhost:8181/katex?source=c%20%3D%20%5Cpm%5Csqrt%7Ba%5E2%20%2B%20b%5E2%7D
 
 Bundle is from https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.mjs
-just renamed to katex.js so that Undertow can serve it.
+just renamed to katex.js so that the SSR server serves it as JavaScript.
 
 
 

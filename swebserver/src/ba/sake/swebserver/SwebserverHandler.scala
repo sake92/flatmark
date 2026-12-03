@@ -1,85 +1,73 @@
 package ba.sake.swebserver
 
-import java.io.IOException
-import java.nio.ByteBuffer
-import java.nio.charset.StandardCharsets
-import java.nio.file.{Files, Path}
-import scala.util.boundary
-import io.undertow.server.{HttpHandler, HttpServerExchange}
-import io.undertow.server.handlers.resource.{PathResourceManager, ResourceChangeListener}
-import io.undertow.util.Headers
+import java.nio.file.Files
+import ba.sake.sharaf.*
 
-class SwebserverFileHandler(baseFolder: os.Path, host: String, port: Int, next: HttpHandler) extends HttpHandler {
+/** Serves static files from `baseFolder`, injecting the dev-only snippets (live reload + "development server" label)
+  * into HTML pages. A folder is served from its `index.html`. Also serves the live reload event stream.
+  */
+class SwebserverHandler(baseFolder: os.Path, liveReload: LiveReload, notFoundHandler: SharafHandler)
+    extends SharafHandler {
 
-  private val resourceManager = new PathResourceManager(baseFolder.wrapped)
+  private val realBaseFolder = baseFolder.toNIO.toRealPath()
+  private val filesHandler = SharafHandler.files(baseFolder.toNIO, notFoundHandler)
 
-  override def handleRequest(exchange: HttpServerExchange): Unit = boundary {
-    val requestPath = exchange.getRelativePath
-    var resource = resourceManager.getResource(requestPath)
-    if resource == null then next.handleRequest(exchange)
+  override def handle(context: RequestContext): Response[?] = {
+    val method = context.params.method
+    val segments = context.params.path.segments
+    val isRead = method == HttpMethod.GET || method == HttpMethod.HEAD
+    if method == HttpMethod.GET && segments.mkString("/", "/", "") == LiveReload.Path then liveReload.response
+    else if !isRead || segments.exists(s => s == ".." || s.contains('\\')) then
+      // let the files handler reject it
+      filesHandler.handle(context)
     else {
-      if resource.isDirectory then {
-        val basePath = if requestPath.endsWith("/") then requestPath else requestPath + "/"
-        resource = resourceManager.getResource(basePath + "/index.html")
-      }
-      if resource != null && resource.getName.endsWith(".html") then
-        transformHtmlContent(exchange, resource.getFilePath)
-      else
-        // if not HTML, delegate to the next handler
-        next.handleRequest(exchange)
+      val target = baseFolder.toNIO.resolve(segments.mkString("/")).normalize()
+      val page = if Files.isDirectory(target) then target.resolve("index.html") else target
+      if page.getFileName.toString.endsWith(".html") && Files.isRegularFile(page) &&
+        page.toRealPath().startsWith(realBaseFolder)
+      then htmlResponse(page)
+      else if Files.isDirectory(target) then notFoundHandler.handle(context)
+      else filesHandler.handle(context)
     }
   }
 
-  private def transformHtmlContent(exchange: HttpServerExchange, filePath: Path): Unit = {
-    try {
-      val originalContent = Files.readAllBytes(filePath)
-      val transformedContent =
-        SwebserverFileHandler.transformHtml(new String(originalContent, StandardCharsets.UTF_8), host, port)
-      exchange.getResponseHeaders.put(Headers.CONTENT_TYPE, "text/html")
-      exchange.getResponseSender.send(ByteBuffer.wrap(transformedContent.getBytes))
-    } catch {
-      case e: IOException =>
-        e.printStackTrace()
-        exchange.setStatusCode(500)
-        exchange.getResponseSender.send("Error transforming file.")
-    }
-  }
+  private def htmlResponse(page: java.nio.file.Path): Response[String] =
+    Response
+      .withBody(SwebserverHandler.transformHtml(Files.readString(page)))
+      .settingHeader("Content-Type", "text/html; charset=utf-8")
+      .settingHeader("Cache-Control", "no-cache")
 }
 
-object SwebserverFileHandler {
+object SwebserverHandler {
 
   /** DOM id of the injected "development server" label; also the prefix of its sessionStorage key. */
   val DevServerLabelId = "swebserver-dev-label"
 
-  /** Live-reload client: reloads the page when the server announces a change. */
-  private[swebserver] def liveReloadScript(host: String, port: Int): String =
+  /** Live-reload client: reloads the page when the server announces a change, or when the server comes back after being
+    * unreachable (e.g. restarted). EventSource reconnects by itself.
+    */
+  private[swebserver] val LiveReloadScript: String =
     s"""
       |<script>
-      |if (typeof swebserverWS === 'undefined') {
-      |    var swebserverWS = new WebSocket("ws://${host}:${port}/ws");
+      |if (typeof swebserverEvents === 'undefined') {
+      |    var swebserverEvents = new EventSource("${LiveReload.Path}");
+      |    var swebserverDisconnected = false;
       |
-      |    swebserverWS.onopen = (event) => {
-      |        console.log("[swebserver] WebSocket connection established.", event);
+      |    swebserverEvents.onopen = () => {
+      |        console.log("[swebserver] Live reload connected.");
+      |        if (swebserverDisconnected) location.reload();
       |    };
       |
-      |    swebserverWS.onmessage = (event) => {
-      |        console.log("[swebserver] Message from server:", event.data);
+      |    swebserverEvents.onmessage = (event) => {
       |        if (event.data === "reload") {
       |            console.log("[swebserver] Reloading page...");
       |            location.reload();
       |        }
       |    };
       |
-      |    swebserverWS.onclose = (event) => {
-      |        console.warn("[swebserver] WebSocket connection closed:", event);
-      |        setTimeout(() => {
-      |            console.log("[swebserver] Attempting to reconnect...");
-      |            window.location.reload();
-      |        }, 1000);
-      |    };
-      |
-      |    swebserverWS.onerror = (error) => {
-      |        console.error("[swebserver] WebSocket error:", error);
+      |    swebserverEvents.onerror = () => {
+      |        console.warn("[swebserver] Live reload disconnected, reconnecting...");
+      |        swebserverDisconnected = true;
       |    };
       |}
       |</script>
@@ -135,8 +123,8 @@ object SwebserverFileHandler {
   /** Injects the dev-only snippets (live reload + "development server" label) just before the last `</body>`, or
     * appends them when there is none. Applied to the HTTP response only; files on disk are never modified.
     */
-  def transformHtml(htmlStr: String, host: String, port: Int): String = {
-    val injected = liveReloadScript(host, port) + DevServerLabelScript
+  def transformHtml(htmlStr: String): String = {
+    val injected = LiveReloadScript + DevServerLabelScript
     htmlStr.lastIndexOf("</body>") match {
       case -1    => htmlStr + injected
       case index =>

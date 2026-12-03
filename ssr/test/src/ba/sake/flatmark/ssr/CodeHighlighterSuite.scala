@@ -1,16 +1,16 @@
 package ba.sake.flatmark.ssr
 
-import ba.sake.sharaf.undertow.UndertowSharafServer
+import ba.sake.sharaf.potateh.PotatehSharafServer
 import org.jsoup.Jsoup
 
 class CodeHighlighterSuite extends munit.FunSuite {
 
-  var server: UndertowSharafServer = null
+  var server: PotatehSharafServer = null
   var webDriverHolder: WebDriverHolder = WebDriverHolder()
   def port: Int = server.port
 
   override def beforeAll(): Unit =
-    server = UndertowSharafServer(routes, "localhost")
+    server = FlatmarkSsrServer()
     server.start()
 
   override def afterAll(): Unit =

@@ -2,21 +2,13 @@ package ba.sake.flatmark.cli
 
 import scala.util.Try
 import org.slf4j.LoggerFactory
-import io.undertow.Undertow
-import io.undertow.server.handlers.resource.{PathResourceManager, ResourceHandler}
-import io.undertow.Handlers
 import ba.sake.flatmark.SiteInitializer
 import ba.sake.flatmark.check.SiteChecker
 import ba.sake.flatmark.generation.{FlatmarkGenerator, GenerationMode}
-import ba.sake.flatmark.ssr.WebDriverHolder
+import ba.sake.flatmark.ssr.{FlatmarkSsrServer, WebDriverHolder}
 import ba.sake.sharaf.*
-import ba.sake.sharaf.undertow.*
-import ba.sake.swebserver.SwebserverFileHandler
-import ba.sake.swebserver.SwebserverWebSocketConnectionCallback
-
-import java.time.Instant
-import java.util.concurrent.atomic.AtomicReference
-import io.undertow.server.handlers.BlockingHandler
+import ba.sake.sharaf.potateh.PotatehSharafServer
+import ba.sake.swebserver.Swebserver
 
 class FlatmarkCli(
     siteRootFolder: os.Path,
@@ -113,46 +105,25 @@ class FlatmarkCli(
     }))
   }
 
-  private def startFlatmarkServer(): Undertow = {
+  private def startFlatmarkServer(): Swebserver = {
     logger.debug("Flatmark server starting...")
     val generatedSiteFolder = siteRootFolder / GenerationMode.Preview.outputFolderName
     if !os.exists(generatedSiteFolder) then os.makeDir(generatedSiteFolder)
-    val notFoundHandler = SharafUndertowHandler(SharafHandler.routes(Routes { case GET -> notFoundPath =>
+    val notFoundHandler: SharafHandler = context =>
       // TODO use 404.html from the preview folder if exists
       Response
-        .withBody(s"404 Not Found: ${notFoundPath.segments.mkString("/")}")
+        .withBody(s"404 Not Found: ${context.params.path.segments.mkString("/")}")
         .withStatus(sttp.model.StatusCode.NotFound)
         .settingHeader("content-type", "text/html")
-    }))
-    val resourceManager = PathResourceManager(generatedSiteFolder.wrapped)
-    val fallbackResourceHandler =
-      ResourceHandler(resourceManager, new BlockingHandler(notFoundHandler))
-        .setDirectoryListingEnabled(true)
-    val fileHandler = SwebserverFileHandler(generatedSiteFolder, host, port, fallbackResourceHandler)
-    val lastChangeAt = new AtomicReference(Instant.now())
-    val websocketHandler = Handlers.websocket(SwebserverWebSocketConnectionCallback(lastChangeAt))
-    val server = Undertow
-      .builder()
-      .addHttpListener(port, host)
-      .setHandler(
-        Handlers
-          .path()
-          .addPrefixPath("/ws", websocketHandler)
-          .addPrefixPath("/", fileHandler)
-      )
-      .build()
+    val server = Swebserver(generatedSiteFolder, host, port, notFoundHandler)
     server.start()
-    os.watch.watch(
-      Seq(generatedSiteFolder),
-      _ => lastChangeAt.set(Instant.now())
-    )
     logger.info(s"Flatmark server started at http://${host}:${port}")
     server
   }
 
-  private def startFlatmarkSsrServer(): UndertowSharafServer = {
+  private def startFlatmarkSsrServer(): PotatehSharafServer = {
     logger.debug("Flatmark SSR server starting...")
-    val server = UndertowSharafServer(ba.sake.flatmark.ssr.routes, "localhost")
+    val server = FlatmarkSsrServer()
     server.start()
     logger.debug(s"Flatmark SSR server started at http://localhost:${server.port}")
     server
