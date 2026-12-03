@@ -75,7 +75,7 @@ class FlatmarkCli(
     // initial generation
     locally {
       val webDriverHolder = WebDriverHolder()
-      val generator = FlatmarkGenerator(ssrServerUrl, webDriverHolder, updateTheme, GenerationMode.Preview)
+      val generator = previewGenerator(ssrServerUrl, webDriverHolder)
       try generator.generate(siteRootFolder, useCache)
       finally webDriverHolder.quit()
     }
@@ -92,7 +92,7 @@ class FlatmarkCli(
         if relevantFiles.nonEmpty then {
           logger.info(s"Detected changes, regenerating...")
           val webDriverHolder = WebDriverHolder()
-          val generator = FlatmarkGenerator(ssrServerUrl, webDriverHolder, updateTheme, GenerationMode.Preview)
+          val generator = previewGenerator(ssrServerUrl, webDriverHolder)
           try generator.generate(siteRootFolder, useCache)
           finally webDriverHolder.quit()
         }
@@ -104,6 +104,16 @@ class FlatmarkCli(
       ()
     }))
   }
+
+  /** The preview is served by the local server, so its links point there, not to the configured `base_url`. */
+  private def previewGenerator(ssrServerUrl: String, webDriverHolder: WebDriverHolder): FlatmarkGenerator =
+    FlatmarkGenerator(
+      ssrServerUrl,
+      webDriverHolder,
+      updateTheme,
+      GenerationMode.Preview,
+      baseUrlOverride = Some(BrowserOpener.serverUrl(host, port))
+    )
 
   private def startFlatmarkServer(): Swebserver = {
     logger.debug("Flatmark server starting...")

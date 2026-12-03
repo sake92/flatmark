@@ -16,13 +16,17 @@ import scala.util.control.NonFatal
   *   `Build` leaves unpublished pages out, `Preview` (used by `serve`) renders and marks them.
   * @param clock
   *   source of "now" for deciding whether a `publish_date` is in the future
+  * @param baseUrlOverride
+  *   replaces the configured `base_url`; `serve` passes its own address, so the preview links to itself instead of to
+  *   the production site
   */
 final class FlatmarkGenerator(
     ssrServerUrl: String,
     webDriverHolder: WebDriverHolder,
     updateTheme: Boolean,
     mode: GenerationMode,
-    clock: Clock = Clock.systemUTC()
+    clock: Clock = Clock.systemUTC(),
+    baseUrlOverride: Option[String] = None
 ) {
   private val logger = LoggerFactory.getLogger(getClass.getName)
 
@@ -47,7 +51,8 @@ final class FlatmarkGenerator(
     if !os.exists(siteRootFolder) then throw FlatmarkException(s"Site root folder does not exist: ${siteRootFolder}")
     if !os.isDir(siteRootFolder) then throw FlatmarkException(s"Site root is not a folder: ${siteRootFolder}")
 
-    val siteConfig = SiteConfigLoader.load(siteRootFolder)
+    val loadedSiteConfig = SiteConfigLoader.load(siteRootFolder)
+    val siteConfig = baseUrlOverride.fold(loadedSiteConfig)(url => loadedSiteConfig.copy(base_url = Some(url)))
     val sources = SiteSourceLoader.load(siteRootFolder)
     val plan = SitePlanner.plan(sources, siteConfig, mode, clock.instant())
     logUnpublished(sources.contentFolder, plan)

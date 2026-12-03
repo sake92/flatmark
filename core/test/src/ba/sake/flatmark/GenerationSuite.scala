@@ -258,6 +258,32 @@ class GenerationSuite extends munit.FunSuite {
     assert(os.read(siteRoot / "_site/index.html").contains("Home"))
   }
 
+  test("baseUrlOverride replaces the configured base_url in links") {
+    val siteRoot = site("theme:\n  enabled: false\nsearch:\n  enabled: false\nbase_url: https://example.com\n")
+    writeLayouts(
+      siteRoot,
+      index = """<!doctype html><html><head><link rel="stylesheet" href="/styles/site.css"></head>""" +
+        """<body>{{ page.content }}</body></html>"""
+    )
+    os.write(siteRoot / "content/index.md", "# Home", createFolders = true)
+
+    val webDriverHolder = WebDriverHolder()
+    val generated =
+      try
+        FlatmarkGenerator(
+          "",
+          webDriverHolder,
+          updateTheme = false,
+          GenerationMode.Preview,
+          baseUrlOverride = Some("http://localhost:5555")
+        ).generate(siteRoot, useCache = false)
+      finally webDriverHolder.quit()
+
+    assert(generated)
+    val html = Jsoup.parse(os.read(siteRoot / "_preview/index.html"))
+    assertEquals(html.select("link[rel=stylesheet]").attr("href"), "http://localhost:5555/styles/site.css")
+  }
+
   private def site(config: String = "theme:\n  enabled: false\nsearch:\n  enabled: false\n"): os.Path = {
     val root = os.temp.dir(prefix = "flatmark-generation-")
     os.write(root / "_config.yaml", config)
