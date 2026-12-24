@@ -67,20 +67,14 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup-deder
       - run: |
-          ./scripts/build-executable-jar.sh flatmark
-          cp flatmark flatmark.bat
-      - name: Archive executable-jar
+          deder exec -t assembly -m cli
+          cp .deder/out/cli/assembly/out.jar flatmark.jar
+      - name: Archive assembly jar
         uses: actions/upload-artifact@v4
         with:
-          name: flatmark-executable-jar
-          path: flatmark
+          name: flatmark-assembly-jar
+          path: flatmark.jar
           retention-days: 30
-      - name: Archive executable-jar-windows
-        uses: actions/upload-artifact@v4
-        with:
-          name: flatmark-executable-jar-windows
-          path: flatmark.bat
-          retention-days: 1
 
   release:
     needs: [version, build-installer, build-assembly-jar]

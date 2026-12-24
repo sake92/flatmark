@@ -16,9 +16,9 @@ jobs:
       - uses: ./.github/actions/setup-deder
       - name: Build
         run: |
-            ./scripts/build-executable-jar.sh ./flatmark
+            deder exec -t assembly -m cli
             export FLATMARK_BASE_URL=https://sake92.github.io/flatmark
-            ./flatmark build -i docs
+            java -jar .deder/out/cli/assembly/out.jar build -i docs
       - name: Deploy to GH Pages
         uses: JamesIves/github-pages-deploy-action@v4
         with:

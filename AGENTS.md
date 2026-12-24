@@ -15,7 +15,7 @@
 | Run all tests | `deder exec -t test` |
 | Run one test suite | `deder exec -t test -m ssr-test ba.sake.flatmark.ssr.CodeHighlighterSuite` |
 | Fat JAR | `deder exec -t assembly -m cli` (output: `.deder/out/cli/assembly/out.jar`) |
-| Fat JAR that runs directly (`./flatmark`) | `./scripts/build-executable-jar.sh flatmark` |
+| Run the fat JAR | `java -jar .deder/out/cli/assembly/out.jar build -i docs` |
 | Run CLI | `deder exec -t run -m cli -- build -i docs` |
 | Native installer (deb/pkg/msi) | `deder exec -t jpackage -m cli` (for the current OS, output in `.deder/out/cli/jpackage/dist/`) |
 
