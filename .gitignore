@@ -8,6 +8,7 @@
 .scala-build/
 target/
 out/
+.deder/
 
 # js
 node_modules/

@@ -34,33 +34,28 @@ jobs:
       matrix:
         include:
           - os: ubuntu-22.04
-            mill-module: ubuntu
             installer-name: flatmark_${{ needs.version.outputs.version }}_amd64.deb
             artifact-name: flatmark-installer-deb-x64
           # macos is hardcoded to 1.0.0 for now
           - os: macos-latest
-            mill-module: macos
             installer-name: flatmark-1.0.0.pkg
             artifact-name: flatmark-installer-macos-arm64
           - os: windows-latest
-            mill-module: windows
             installer-name: flatmark-${{ needs.version.outputs.version }}.0.msi
             artifact-name: flatmark-installer-windows-x64
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-java@v3
-        with:
-          distribution: 'zulu'
-          java-version: 25
-      - run: |
-          ./mill -i show cli.${{ matrix.mill-module }}.jpackageAppImage2
+      - uses: ./.github/actions/setup-deder
+      - run: deder exec -t jpackage -m cli
       - name: Upload ${{ matrix.artifact-name }}
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact-name }}
-          path: out/cli/${{ matrix.mill-module }}/jpackageAppImage2.dest/image/${{ matrix.installer-name }}
+          path: .deder/out/cli/jpackage/dist/${{ matrix.installer-name }}
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 1
 
   build-assembly-jar:
@@ -70,14 +65,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-java@v3
-        with:
-          distribution: 'temurin'
-          java-version: 25
+      - uses: ./.github/actions/setup-deder
       - run: |
-          ./mill -i cli.jvm.assembly
-          cp out/cli/jvm/assembly.dest/out.jar flatmark
-          cp out/cli/jvm/assembly.dest/out.jar flatmark.bat
+          ./scripts/build-executable-jar.sh flatmark
+          cp flatmark flatmark.bat
       - name: Archive executable-jar
         uses: actions/upload-artifact@v4
         with:
