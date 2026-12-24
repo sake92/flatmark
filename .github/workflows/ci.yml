@@ -9,10 +9,12 @@ on:
 
 jobs:
   test:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-deder
+      # Ubuntu's AppArmor blocks the sandbox of the Chrome that Selenium downloads
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: deder exec -t test
