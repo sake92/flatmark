@@ -2,21 +2,22 @@
 
 ## Build & Test
 
-- **Build tool:** Mill `0.12.17` (use `./mill`, not `mill`)
-- **Scala:** `3.10.1`
+- **Build tool:** [Deder](https://sake92.github.io/deder/) `0.26.0`, configured in `deder.pkl`
+- **Scala:** `3.9.0` (not newer than the Scala of Deder's test runner, see the comment in `deder.pkl`)
 - **Formatter:** scalafmt `3.11.5`, Scala 3 dialect, 120 cols
-  - Run: `./mill -i mill.scalalib.scalafmt.ScalafmtModule/reformatAll __.sources`
-  - Verify: `./mill -i mill.scalalib.scalafmt.ScalafmtModule/checkFormatAll __.sources`
+  - Run: `deder exec -t runMvnApp fmt`
+  - Verify: `deder exec -t runMvnApp fmtCheck`
 
 ### Common commands
 
 | Task | Command |
 |------|---------|
-| Run all tests | `./mill -i __.test` |
-| Run one test suite | `./mill -i ssr.test.testOnly ba.sake.flatmark.ssr.CodeHighlighterSuite` |
-| Fat JAR | `./mill -i cli.jvm.assembly` (output: `out/cli/jvm/assembly.dest/out.jar`) |
-| Run CLI | `./mill -i cli.jvm.run build -i docs` |
-| Native installer (deb/pkg/msi) | `./mill -i show cli.<ubuntu\|macos\|windows>.jpackageAppImage2` |
+| Run all tests | `deder exec -t test` |
+| Run one test suite | `deder exec -t test -m ssr-test ba.sake.flatmark.ssr.CodeHighlighterSuite` |
+| Fat JAR | `deder exec -t assembly -m cli` (output: `.deder/out/cli/assembly/out.jar`) |
+| Run the fat JAR | `java -jar .deder/out/cli/assembly/out.jar build -i docs` |
+| Run CLI | `deder exec -t run -m cli -- build -i docs` |
+| Native installer (deb/pkg/msi) | `deder exec -t jpackage -m cli` (for the current OS, output in `.deder/out/cli/jpackage/dist/`) |
 
 ### Formatting before commit
 
@@ -43,7 +44,7 @@ cli  ──depends-on──>  core ──depends-on──>  ssr
 - Tests live in `ssr/test/` and `core/test/`.
 - SSR tests render content through a headless browser (Selenium/Chrome) — they are **integration tests**, not unit tests.
 - Core tests exercise site generation with content that does not require browser-backed rendering.
-- Run: `./mill -i __.test` or target a suite with `./mill -i <module>.test.testOnly <FQCN>`.
+- Run: `deder exec -t test` or target a suite with `deder exec -t test -m <module>-test <FQCN>`.
 
 ## Key constraints
 
@@ -51,19 +52,19 @@ cli  ──depends-on──>  core ──depends-on──>  ssr
 - **Themes are downloaded from git at build/run time** (see `ThemeResolver.scala`). Results are cached in `.flatmark-cache/`.
 - **File system layout == URL structure** — the tool maps directory structure directly to URLs.
 - **No plugin system** — everything is built into a single fat JAR or native installer.
-- **jpackage** is used to create native installers (deb/pkg/msi) via the custom `CustomJpackageModule` trait in `build.mill`.
+- **jpackage** is used to create native installers (deb/pkg/msi) via the [packager plugin](https://sake92.github.io/deder-plugins/plugins/packager.html) in `deder.pkl`.
 - **Releases** use jreleaser. The mac installer version is hardcoded to `1.0.0` (Apple's pkg format requires `1.x.y+`). See `jreleaser.yml`.
 
 ## Environment variables
 
 | Variable | Purpose |
 |----------|---------|
-| `VERSION` | Sets the version in the JAR manifest and native installer metadata |
+| `VERSION` | Sets the version in the JAR manifest and native installer metadata. Read when the Deder server starts: run `deder shutdown` after changing it |
 | `FLATMARK_BASE_URL` | Base URL for the generated site (used when dogfooding docs) |
 
 ## Docs & examples
 
-- **`docs/`** is itself a Flatmark site (the tool dogfoods itself). To build: `./mill -i cli.jvm.run build -i docs`
+- **`docs/`** is itself a Flatmark site (the tool dogfoods itself). To build: `deder exec -t run -m cli -- build -i docs`
 - **`examples/`** has 6 sample projects: `simple`, `multilang`, `local-theme`, `data-file`, `minimal`, `empty`.
 - **`DESIGN.md`** covers the architectural rationale. **`TODO.md`** is the informal roadmap.
 

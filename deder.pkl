@@ -1,0 +1,174 @@
+amends "https://sake92.github.io/deder/config/v0.26.0/DederProject.pkl"
+
+import "https://sake92.github.io/deder-plugins/config/deder-packager/early-access/PackagerPlugin.pkl" as Packager
+
+local const versions = new {
+  // Not newer than the Scala of Deder's test runner: its bundled stdlib comes first on the test classpath,
+  // so with 3.10.1 tests fail with NoSuchMethodError.
+  scala = "3.9.0"
+  commonmark = "0.33.0"
+  jsoup = "1.24.1"
+  munit = "1.3.6"
+  osLib = "0.11.10"
+  selenium = "4.54.0"
+  sharaf = "0.24.0"
+  slf4j = "2.0.20"
+  dederPlugins = "0.7.1-SNAPSHOT"
+}
+
+// Read when the Deder server starts: run `deder shutdown` after changing VERSION.
+local const flatmarkVersion = read?("env:VERSION") ?? "0.0.0"
+
+// Native installers, each built on its own OS: deder exec -t jpackage -m cli
+local const packager = new Packager.PackagerPlugin {
+  version = versions.dederPlugins
+  config {
+    modules {
+      ["cli"] {
+        name = "flatmark"
+        version = flatmarkVersion
+        jpackageTypes = new Mapping {
+          ["linux"] = "deb"
+          ["macos"] = "pkg"
+          ["windows"] = "msi"
+        }
+        jpackageOsOptions = new Mapping {
+          ["linux"] = new Listing {
+            "--resource-dir"
+            "resources/jpackage/ubuntu"
+            "--linux-package-name"
+            "flatmark"
+            "--linux-deb-maintainer"
+            "sakib@sake.ba"
+          }
+          ["macos"] = new Listing {
+            // macos has to be 1.x.y+, will bump to 1.10.0 for example when stable release
+            "--app-version"
+            "1.0.0"
+            "--mac-package-identifier"
+            "ba.sake.flatmark"
+            "--resource-dir"
+            "resources/jpackage/macos"
+          }
+          ["windows"] = new Listing {
+            "--app-version"
+            "\(flatmarkVersion).0"
+            "--resource-dir"
+            "resources/jpackage/windows"
+            "--win-console"
+            "--win-dir-chooser"
+            "--win-upgrade-uuid"
+            "1e8c20e9-f7d8-45da-ba93-22110813ad93"
+          }
+        }
+      }
+    }
+  }
+}
+
+plugins {
+  packager
+}
+
+// The packager plugin is published as a snapshot
+repositories {
+  new MavenRepository { url = "https://central.sonatype.com/repository/maven-snapshots/" }
+}
+
+local const baseTemplate: ScalaModule = new {
+  scalaVersion = versions.scala
+}
+
+local const baseTestTemplate: ScalaTestModule = (baseTemplate.asTest()) {
+  junitXmlReport { enabled = true }
+  deps { "org.scalameta::munit::\(versions.munit)" }
+}
+
+local const ssrModules =
+  new CreateScalaModules {
+    root = "ssr"
+    template = (baseTemplate) {
+      deps {
+        "ba.sake::sharaf-potateh:\(versions.sharaf)"
+        "org.seleniumhq.selenium:selenium-chrome-driver:\(versions.selenium)"
+        "org.seleniumhq.selenium:selenium-support:\(versions.selenium)"
+        "org.slf4j:slf4j-api:\(versions.slf4j)"
+      }
+    }
+    testTemplate = (baseTestTemplate) {
+      deps {
+        "org.jsoup:jsoup:\(versions.jsoup)"
+        "org.slf4j:slf4j-simple:\(versions.slf4j)"
+      }
+    }
+  }.get
+
+local const coreModules =
+  new CreateScalaModules {
+    root = "core"
+    template = (baseTemplate) {
+      moduleDeps { ssrModules.main }
+      deps {
+        "com.lihaoyi::os-lib:\(versions.osLib)"
+        "org.commonmark:commonmark:\(versions.commonmark)"
+        "org.commonmark:commonmark-ext-gfm-tables:\(versions.commonmark)"
+        "org.commonmark:commonmark-ext-gfm-strikethrough:\(versions.commonmark)"
+        "org.commonmark:commonmark-ext-autolink:\(versions.commonmark)"
+        "org.commonmark:commonmark-ext-heading-anchor:\(versions.commonmark)"
+        "org.commonmark:commonmark-ext-footnotes:\(versions.commonmark)"
+        "org.commonmark:commonmark-ext-ins:\(versions.commonmark)"
+        "org.commonmark:commonmark-ext-image-attributes:\(versions.commonmark)"
+        "org.commonmark:commonmark-ext-task-list-items:\(versions.commonmark)"
+        "com.hubspot.jinjava:jinjava:2.8.5"
+        "org.virtuslab::scala-yaml:0.3.3"
+        "org.jsoup:jsoup:\(versions.jsoup)"
+        "org.slf4j:slf4j-jdk14:\(versions.slf4j)"
+      }
+    }
+    testTemplate = baseTestTemplate
+  }.get
+
+local const swebserverModules =
+  new CreateScalaModules {
+    root = "swebserver"
+    template = (baseTemplate) {
+      deps {
+        "ba.sake::sharaf-potateh:\(versions.sharaf)"
+        "com.lihaoyi::mainargs:0.7.8"
+        "com.lihaoyi::os-lib-watch:\(versions.osLib)"
+        "org.slf4j:slf4j-api:\(versions.slf4j)"
+      }
+    }
+    testTemplate = baseTestTemplate
+  }.get
+
+local const cliModules =
+  new CreateScalaModules {
+    root = "cli"
+    template = (baseTemplate) {
+      moduleDeps {
+        coreModules.main
+        swebserverModules.main
+      }
+      mainClass = "ba.sake.flatmark.cli.Main"
+      jvmOptions {
+        "-Dfile.encoding=UTF-8"
+        "-Dorg.jboss.logging.provider=jdk"
+      }
+      manifest {
+        mainAttributes {
+          ["Implementation-Title"] = "Flatmark CLI"
+          ["Implementation-Version"] = flatmarkVersion
+          ["Implementation-Vendor"] = "Sake92"
+        }
+      }
+    }
+    testTemplate = baseTestTemplate
+  }.get
+
+modules {
+  ...ssrModules.all
+  ...coreModules.all
+  ...swebserverModules.all
+  ...cliModules.all
+}

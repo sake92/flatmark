@@ -68,19 +68,21 @@ Deploy the generated `_site/` folder to any static host. Continue with the
 
 ## Development
 
-Flatmark is written in Scala 3.10.1 and built with Mill 0.12.17. Use the bundled `./mill` launcher:
+Flatmark is written in Scala 3.9.0 and built with [Deder](https://sake92.github.io/deder/)
+([installation](https://sake92.github.io/deder/tutorials/installation.html)):
 
 ```shell
-./mill -i __.test                       # run all tests (SSR tests need Chrome)
-./mill -i cli.jvm.assembly              # build a fat JAR in out/cli/jvm/assembly.dest/out.jar
-./mill -i cli.jvm.run build -i docs     # build the documentation site
-./mill -i cli.jvm.run serve -i docs     # preview the documentation with live reload
+deder exec -t test                             # run all tests (SSR tests need Chrome)
+deder exec -t assembly -m cli                  # build a fat JAR in .deder/out/cli/assembly/out.jar
+deder exec -t jpackage -m cli                  # build the native installer for your OS
+deder exec -t run -m cli -- build -i docs      # build the documentation site
+deder exec -t run -m cli -- serve -i docs      # preview the documentation with live reload
 ```
 
 Format the code before committing:
 
 ```shell
-./mill -i mill.scalalib.scalafmt.ScalafmtModule/reformatAll __.sources
+deder exec -t runMvnApp fmt
 ```
 
 See [DESIGN.md](DESIGN.md) for the module architecture.
