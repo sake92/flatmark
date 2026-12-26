@@ -1,6 +1,6 @@
-amends "https://sake92.github.io/deder/config/v0.26.0/DederProject.pkl"
+amends "@deder/DederProject.pkl"
 
-import "https://sake92.github.io/deder-plugins/config/deder-packager/early-access/PackagerPlugin.pkl" as Packager
+import "@packager/PackagerPlugin.pkl" as Packager
 
 local const versions = new {
   // Not newer than the Scala of Deder's test runner: its bundled stdlib comes first on the test classpath,
@@ -13,7 +13,7 @@ local const versions = new {
   selenium = "4.54.0"
   sharaf = "0.24.0"
   slf4j = "2.0.20"
-  dederPlugins = "0.7.1-SNAPSHOT"
+  dederPlugins = "0.9.0"
 }
 
 // Read when the Deder server starts: run `deder shutdown` after changing VERSION.
