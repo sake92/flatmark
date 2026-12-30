@@ -121,7 +121,7 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
        <tr>
         <td><code>-p</code>, <code>--port</code></td>
         <td align="right"><code>5555</code></td>
-        <td>HTTP port used by <code>serve</code>.</td>
+        <td>HTTP port used by <code>serve</code>. Without it, <code>serve</code> uses the next free port when 5555 is taken. With it, a taken port is an error.</td>
        </tr>
        <tr>
         <td><code>-l</code>, <code>--log-level</code></td>
@@ -166,7 +166,7 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
       </tbody>
      </table>
      <h2 id="exit-behavior">Exit behavior<a href="#exit-behavior" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <p><code>init</code> exits with status 1 when the target folder is not empty. <code>build</code> exits with status 1 when generation fails. <code>check</code> exits with status 1 when generation fails or when the check reports at least one error; warnings alone do not change the exit status. <code>serve</code> remains active until interrupted and stops its HTTP and server-side-rendering servers during shutdown.</p>
+     <p><code>init</code> exits with status 1 when the target folder is not empty. <code>build</code>, <code>check</code> and <code>serve</code> exit with status 1 when the <code>--input</code> folder does not exist or has no <code>content/</code> folder. <code>build</code> exits with status 1 when generation fails. <code>check</code> exits with status 1 when generation fails or when the check reports at least one error; warnings alone do not change the exit status. <code>serve</code> remains active until interrupted and stops its HTTP and server-side-rendering servers during shutdown.</p>
      <h2 id="development-server-label">Development server label<a href="#development-server-label" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <p>Pages served by <code>serve</code> include a live-reload script and a small "development server" badge, so a local preview is not mistaken for the production site. Both are injected into the HTTP response only: files in <code>_preview/</code> are never modified, and <code>build</code> output in <code>_site/</code> never contains them. Clicking the badge hides it until the browser tab is closed.</p>
      <h2 id="check">Check<a href="#check" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
