@@ -27,20 +27,12 @@ private[generation] object SiteSourceLoader {
   }
 
   private def loadContentFiles(contentFolder: os.Path): Seq[os.Path] = {
-    if !os.exists(contentFolder) then {
-      logger.warn("The 'content/' folder does not exist, skipping content processing.")
-      Seq.empty
-    } else {
-      if !os.isDir(contentFolder) then
-        throw FlatmarkException(s"The 'content/' folder is not a folder: ${contentFolder}")
-      if os.list(contentFolder).isEmpty then logger.warn("The 'content/' folder is empty, no content to process.")
-      os.walk(
-        contentFolder,
-        skip =
-          _.relativeTo(contentFolder).segments.exists(segment => segment.startsWith(".") || segment.startsWith("_"))
-      ).filter(file => os.isFile(file) && (file.ext == "md" || file.ext.endsWith("html")))
-        .sorted
-    }
+    if os.list(contentFolder).isEmpty then logger.warn("The 'content/' folder is empty, no content to process.")
+    os.walk(
+      contentFolder,
+      skip = _.relativeTo(contentFolder).segments.exists(segment => segment.startsWith(".") || segment.startsWith("_"))
+    ).filter(file => os.isFile(file) && (file.ext == "md" || file.ext.endsWith("html")))
+      .sorted
   }
 
   private def loadData(dataFolder: os.Path): Map[String, Node] =

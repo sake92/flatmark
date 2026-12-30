@@ -48,8 +48,7 @@ final class FlatmarkGenerator(
     }
 
   private[flatmark] def generateOrThrow(siteRootFolder: os.Path, useCache: Boolean): Unit = {
-    if !os.exists(siteRootFolder) then throw FlatmarkException(s"Site root folder does not exist: ${siteRootFolder}")
-    if !os.isDir(siteRootFolder) then throw FlatmarkException(s"Site root is not a folder: ${siteRootFolder}")
+    FlatmarkGenerator.siteFolderProblem(siteRootFolder).foreach(problem => throw FlatmarkException(problem))
 
     val loadedSiteConfig = SiteConfigLoader.load(siteRootFolder)
     val siteConfig = baseUrlOverride.fold(loadedSiteConfig)(url => loadedSiteConfig.copy(base_url = Some(url)))
@@ -187,5 +186,22 @@ final class FlatmarkGenerator(
         s"Preview includes ${included.size} unpublished page(s), they will NOT be part of `flatmark build`:\n" +
           describe(included)
       )
+  }
+}
+
+object FlatmarkGenerator {
+
+  /** Why `siteRootFolder` can't be a Flatmark site, e.g. because of a mistyped path. None if it looks fine. */
+  def siteFolderProblem(siteRootFolder: os.Path): Option[String] = {
+    val contentFolder = siteRootFolder / "content"
+    if !os.exists(siteRootFolder) then Some(s"Site folder does not exist: ${siteRootFolder}")
+    else if !os.isDir(siteRootFolder) then Some(s"Not a folder: ${siteRootFolder}")
+    else if !os.exists(contentFolder) then
+      Some(
+        s"No 'content/' folder in ${siteRootFolder}, so it is not a Flatmark site. " +
+          "Pass the site's folder with --input, or create a new site with 'flatmark init'."
+      )
+    else if !os.isDir(contentFolder) then Some(s"Not a folder: ${contentFolder}")
+    else None
   }
 }

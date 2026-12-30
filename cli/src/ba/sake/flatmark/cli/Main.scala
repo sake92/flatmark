@@ -19,8 +19,8 @@ object Main {
       input: String = ".",
       @arg(short = 'h', doc = "Server host, default is localhost")
       host: String = "localhost",
-      @arg(short = 'p', doc = "Server port, default is 5555")
-      port: Int = 5555,
+      @arg(short = 'p', doc = "Server port, default is 5555, or the next free one")
+      port: Option[Int] = None,
       @arg(
         short = 'l',
         doc = "Log level, default is info. One of: debug, info, error"
@@ -53,7 +53,7 @@ object Main {
       case "check" =>
         cli.check()
       case _ =>
-        println(s"Unknown command: $command. Use 'init', 'build', 'serve', 'check' or 'version'.")
+        System.err.println(Commands.unknownMessage(command))
         System.exit(1)
     }
   }

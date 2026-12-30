@@ -26,7 +26,7 @@ object FlatmarkCli {
 class FlatmarkCli(
     siteRootFolder: os.Path,
     host: String,
-    port: Int,
+    requestedPort: Option[Int],
     useCache: Boolean,
     updateTheme: Boolean,
     openBrowser: Boolean = false
@@ -81,17 +81,14 @@ class FlatmarkCli(
 
   def serve(): Unit = {
     logger.info("Flatmark serve started")
+    FlatmarkGenerator.siteFolderProblem(siteRootFolder).foreach(exitWithError)
     // we reuse the servers, but NOT the webdriver, because it can accidentally keep the browser open
-    val flatmarkServer = startFlatmarkServer()
+    val PreviewServer(flatmarkServer, port) = startFlatmarkServer()
+    val siteUrl = BrowserOpener.serverUrl(host, port)
     val flatmarkSsrServer = startFlatmarkSsrServer()
     val ssrServerUrl = s"http://localhost:${flatmarkSsrServer.port}"
 
-    // initial generation
-    logger.info(s"Generating site in '${siteRootFolder}'")
-    generatePreview(flatmarkServer, ssrServerUrl).foreach(seconds => logger.info(s"Site generated in ${seconds} s"))
-    logServingUrl()
-    if openBrowser then BrowserOpener.open(BrowserOpener.serverUrl(host, port))
-
+    // watch before the initial generation, so files saved during it are not missed
     val changes = ChangeBatches(FlatmarkCli.ChangesQuietPeriod, FlatmarkCli.ChangesMaxWait)
     val watcher = os.watch.watch(
       Seq(siteRootFolder),
@@ -107,18 +104,25 @@ class FlatmarkCli(
       ()
     }))
 
+    // initial generation
+    logger.info(s"Generating site in '${siteRootFolder}'")
+    generatePreview(flatmarkServer, ssrServerUrl, siteUrl)
+      .foreach(seconds => logger.info(s"Site generated in ${seconds} s"))
+    logger.info(s"Serving at ${siteUrl}")
+    if openBrowser then BrowserOpener.open(siteUrl)
+
     // runs until the process is stopped
     var regenerationCount = 0
     while true do {
       val changedFiles = changes.next()
       try
-        generatePreview(flatmarkServer, ssrServerUrl).foreach { seconds =>
+        generatePreview(flatmarkServer, ssrServerUrl, siteUrl).foreach { seconds =>
           logger.info(s"Regenerated in ${seconds} s (${ChangeBatches.describe(siteRootFolder, changedFiles)})")
         }
       catch { case NonFatal(e) => logger.error("Error during regeneration", e) }
       regenerationCount += 1
       // repeated now and then, because the regeneration logs push it out of sight
-      if regenerationCount % FlatmarkCli.LogUrlEvery == 0 then logServingUrl()
+      if regenerationCount % FlatmarkCli.LogUrlEvery == 0 then logger.info(s"Serving at ${siteUrl}")
     }
   }
 
@@ -126,10 +130,10 @@ class FlatmarkCli(
     * @return
     *   duration in seconds, or None if it failed
     */
-  private def generatePreview(server: Swebserver, ssrServerUrl: String): Option[Double] = {
+  private def generatePreview(server: Swebserver, ssrServerUrl: String, siteUrl: String): Option[Double] = {
     val startAtMillis = System.currentTimeMillis()
     val webDriverHolder = WebDriverHolder()
-    val generator = previewGenerator(ssrServerUrl, webDriverHolder)
+    val generator = previewGenerator(ssrServerUrl, webDriverHolder, siteUrl)
     val result =
       try generator.tryGenerate(siteRootFolder, useCache)
       finally webDriverHolder.quit()
@@ -143,27 +147,34 @@ class FlatmarkCli(
     }
   }
 
-  private def logServingUrl(): Unit =
-    logger.info(s"Serving at ${BrowserOpener.serverUrl(host, port)}")
+  private def exitWithError(message: String): Nothing = {
+    logger.error(message)
+    sys.exit(1)
+  }
 
   /** The preview is served by the local server, so its links point there, not to the configured `base_url`. */
-  private def previewGenerator(ssrServerUrl: String, webDriverHolder: WebDriverHolder): FlatmarkGenerator =
+  private def previewGenerator(
+      ssrServerUrl: String,
+      webDriverHolder: WebDriverHolder,
+      siteUrl: String
+  ): FlatmarkGenerator =
     FlatmarkGenerator(
       ssrServerUrl,
       webDriverHolder,
       updateTheme,
       GenerationMode.Preview,
-      baseUrlOverride = Some(BrowserOpener.serverUrl(host, port))
+      baseUrlOverride = Some(siteUrl)
     )
 
-  private def startFlatmarkServer(): Swebserver = {
+  private def startFlatmarkServer(): PreviewServer = {
     logger.debug("Flatmark server starting...")
     val generatedSiteFolder = siteRootFolder / GenerationMode.Preview.outputFolderName
     if !os.exists(generatedSiteFolder) then os.makeDir(generatedSiteFolder)
-    val server = Swebserver(generatedSiteFolder, host, port)
-    server.start()
-    logger.info(s"Flatmark server started at http://${host}:${port}")
-    server
+    val started = PreviewServer.start(generatedSiteFolder, host, requestedPort).fold(exitWithError, identity)
+    if requestedPort.isEmpty && started.port != PreviewServer.DefaultPort then
+      logger.info(s"Port ${PreviewServer.DefaultPort} is already in use, using ${started.port} instead")
+    logger.info(s"Flatmark server started at http://${host}:${started.port}")
+    started
   }
 
   private def startFlatmarkSsrServer(): PotatehSharafServer = {

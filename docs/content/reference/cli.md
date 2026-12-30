@@ -39,7 +39,7 @@ flatmark init -i my-site
 | `-v`, `--version` | off | Print the version and exit. |
 | `-i`, `--input` | `.` | Site root folder. |
 | `-h`, `--host` | `localhost` | Host interface used by `serve`. |
-| `-p`, `--port` | `5555` | HTTP port used by `serve`. |
+| `-p`, `--port` | `5555` | HTTP port used by `serve`. Without it, `serve` uses the next free port when 5555 is taken. With it, a taken port is an error. |
 | `-l`, `--log-level` | `info` | Log level: `debug`, `info`, or `error`. |
 | `--no-cache` | off | Skip cached server-side rendering results. |
 | `--update-theme` | off | Pull the configured remote theme when it is already cached. |
@@ -67,7 +67,7 @@ Missing pages are answered with the site's `404.html` (e.g. generated from `cont
 
 ## Exit behavior
 
-`init` exits with status 1 when the target folder is not empty. `build` exits with status 1 when generation fails. `check` exits with status 1 when generation fails or when the check
+`init` exits with status 1 when the target folder is not empty. `build`, `check` and `serve` exit with status 1 when the `--input` folder does not exist or has no `content/` folder. `build` exits with status 1 when generation fails. `check` exits with status 1 when generation fails or when the check
 reports at least one error; warnings alone do not change the exit status. `serve` remains active until interrupted and stops its HTTP and
 server-side-rendering servers during shutdown.
 
