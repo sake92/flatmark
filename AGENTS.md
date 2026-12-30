@@ -2,7 +2,7 @@
 
 ## Build & Test
 
-- **Build tool:** [Deder](https://sake92.github.io/deder/) `0.26.0`, configured in `deder.pkl`
+- **Build tool:** [Deder](https://sake92.github.io/deder/) `0.28.0`, set in `PklProject`; the build is configured in `deder.pkl`
 - **Scala:** `3.9.0` (not newer than the Scala of Deder's test runner, see the comment in `deder.pkl`)
 - **Formatter:** scalafmt `3.11.5`, Scala 3 dialect, 120 cols
   - Run: `deder exec -t runMvnApp fmt`
