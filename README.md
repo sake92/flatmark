@@ -68,7 +68,7 @@ Deploy the generated `_site/` folder to any static host. Continue with the
 
 ## Development
 
-Flatmark is written in Scala 3.9.0 and built with [Deder](https://sake92.github.io/deder/)
+Flatmark is written in Scala 3.10.1 and built with [Deder](https://sake92.github.io/deder/)
 ([installation](https://sake92.github.io/deder/tutorials/installation.html)):
 
 ```shell
