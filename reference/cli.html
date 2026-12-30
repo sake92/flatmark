@@ -99,6 +99,11 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
       </thead>
       <tbody>
        <tr>
+        <td><code>--help</code></td>
+        <td align="right">off</td>
+        <td>Print the commands and options, and exit. Works after a command too.</td>
+       </tr>
+       <tr>
         <td><code>-v</code>, <code>--version</code></td>
         <td align="right">off</td>
         <td>Print the version and exit.</td>
@@ -142,6 +147,9 @@ for (const link of document.querySelectorAll('body > header > nav > div > a')) {
      </table>
      <p><code>--host</code> and <code>--port</code> have no effect on the generated site produced by <code>build</code>.</p>
      <p>By default, <code>serve</code> opens <code>http://{host}:{port}</code> in your default browser once the initial generation finishes. When <code>--host</code> is <code>0.0.0.0</code>, the browser opens <code>localhost</code> instead. Flatmark skips this step when no display is available, for example when the <code>CI</code> environment variable is set or, on Linux, when neither <code>DISPLAY</code> nor <code>WAYLAND_DISPLAY</code> is set. If the browser cannot be opened, <code>serve</code> logs a message and keeps running.</p>
+     <h2 id="preview-errors-and-missing-pages">Preview errors and missing pages<a href="#preview-errors-and-missing-pages" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     <p>When a change breaks the site, <code>serve</code> keeps serving the last successful version and shows the error over the open pages. The error disappears once a later change fixes it.</p>
+     <p>Missing pages are answered with the site's <code>404.html</code> (e.g. generated from <code>content/404.md</code>), if there is one.</p>
      <h2 id="environment-variables">Environment variables<a href="#environment-variables" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
      <table>
       <thead>
@@ -223,6 +231,7 @@ Checked 21 page(s): 1 error(s), 1 warning(s)
           <li><a href="#syntax">Syntax</a></li>
           <li><a href="#commands">Commands</a></li>
           <li><a href="#options">Options</a></li>
+          <li><a href="#preview-errors-and-missing-pages">Preview errors and missing pages</a></li>
           <li><a href="#environment-variables">Environment variables</a></li>
           <li><a href="#exit-behavior">Exit behavior</a></li>
           <li><a href="#development-server-label">Development server label</a></li>
