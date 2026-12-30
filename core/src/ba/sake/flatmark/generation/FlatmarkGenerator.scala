@@ -31,19 +31,20 @@ final class FlatmarkGenerator(
   private val logger = LoggerFactory.getLogger(getClass.getName)
 
   def generate(siteRootFolder: os.Path, useCache: Boolean): Boolean =
-    try {
-      generateOrThrow(siteRootFolder, useCache)
-      logger.info("Site generated successfully")
-      true
-    } catch {
+    tryGenerate(siteRootFolder, useCache).isRight
+
+  /** Like [[generate]], but returns the error message on failure. The error is logged too. */
+  def tryGenerate(siteRootFolder: os.Path, useCache: Boolean): Either[String, Unit] =
+    try Right(generateOrThrow(siteRootFolder, useCache))
+    catch {
       // expected problems (broken templates, bad front matter...) are reported without a stack trace
       case e: FlatmarkException =>
         logger.error(s"Site generation failed:\n${e.getMessage}")
         logger.debug("Stack trace", e)
-        false
+        Left(e.getMessage)
       case NonFatal(e) =>
         logger.error("Error during site generation", e)
-        false
+        Left(s"Unexpected error, see the terminal for details:\n${e}")
     }
 
   private[flatmark] def generateOrThrow(siteRootFolder: os.Path, useCache: Boolean): Unit = {

@@ -4,12 +4,13 @@ import java.nio.file.Files
 import ba.sake.sharaf.*
 
 /** Serves static files from `baseFolder`, injecting the dev-only snippets (live reload + "development server" label)
-  * into HTML pages. A folder is served from its `index.html`. Also serves the live reload event stream.
+  * into HTML pages. A folder is served from its `index.html`. Missing files get the site's `404.html`, if it has one.
+  * Also serves the live reload event stream.
   */
-class SwebserverHandler(baseFolder: os.Path, liveReload: LiveReload, notFoundHandler: SharafHandler)
-    extends SharafHandler {
+class SwebserverHandler(baseFolder: os.Path, liveReload: LiveReload) extends SharafHandler {
 
   private val realBaseFolder = baseFolder.toNIO.toRealPath()
+  private val notFoundHandler: SharafHandler = context => notFoundResponse(context)
   private val filesHandler = SharafHandler.files(baseFolder.toNIO, notFoundHandler)
 
   override def handle(context: RequestContext): Response[?] = {
@@ -25,15 +26,23 @@ class SwebserverHandler(baseFolder: os.Path, liveReload: LiveReload, notFoundHan
       val page = if Files.isDirectory(target) then target.resolve("index.html") else target
       if page.getFileName.toString.endsWith(".html") && Files.isRegularFile(page) &&
         page.toRealPath().startsWith(realBaseFolder)
-      then htmlResponse(page)
+      then htmlResponse(Files.readString(page))
       else if Files.isDirectory(target) then notFoundHandler.handle(context)
       else filesHandler.handle(context)
     }
   }
 
-  private def htmlResponse(page: java.nio.file.Path): Response[String] =
+  private def notFoundResponse(context: RequestContext): Response[?] = {
+    val page = baseFolder.toNIO.resolve("404.html")
+    val html =
+      if Files.isRegularFile(page) then Files.readString(page)
+      else SwebserverHandler.defaultNotFoundHtml(context.params.path.segments.mkString("/", "/", ""))
+    htmlResponse(html).withStatus(sttp.model.StatusCode.NotFound)
+  }
+
+  private def htmlResponse(html: String): Response[String] =
     Response
-      .withBody(SwebserverHandler.transformHtml(Files.readString(page)))
+      .withBody(SwebserverHandler.transformHtml(html))
       .settingHeader("Content-Type", "text/html; charset=utf-8")
       .settingHeader("Cache-Control", "no-cache")
 }
@@ -43,8 +52,16 @@ object SwebserverHandler {
   /** DOM id of the injected "development server" label; also the prefix of its sessionStorage key. */
   val DevServerLabelId = "swebserver-dev-label"
 
+  /** DOM id of the overlay that shows a generation error. */
+  val ErrorOverlayId = "swebserver-error"
+
+  private[swebserver] def defaultNotFoundHtml(path: String): String = {
+    val escapedPath = path.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    s"<!DOCTYPE html><html><head><title>404 Not Found</title></head><body>404 Not Found: ${escapedPath}</body></html>"
+  }
+
   /** Live-reload client: reloads the page when the server announces a change, or when the server comes back after being
-    * unreachable (e.g. restarted). EventSource reconnects by itself.
+    * unreachable (e.g. restarted). EventSource reconnects by itself. Also shows generation errors over the page.
     */
   private[swebserver] val LiveReloadScript: String =
     s"""
@@ -69,6 +86,34 @@ object SwebserverHandler {
       |        console.warn("[swebserver] Live reload disconnected, reconnecting...");
       |        swebserverDisconnected = true;
       |    };
+      |
+      |    var swebserverHideError = () => {
+      |        var el = document.getElementById("${ErrorOverlayId}");
+      |        if (el) el.remove();
+      |    };
+      |    swebserverEvents.addEventListener("build-ok", swebserverHideError);
+      |    swebserverEvents.addEventListener("build-error", (event) => {
+      |        swebserverHideError();
+      |        var el = document.createElement("div");
+      |        el.id = "${ErrorOverlayId}";
+      |        var root = el.attachShadow({ mode: "open" });
+      |        root.innerHTML =
+      |            '<style>' +
+      |            ':host{all:initial}' +
+      |            'div{position:fixed;inset:0;z-index:2147483647;overflow:auto;padding:32px;box-sizing:border-box;' +
+      |            'font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f0f6fc;background:rgba(13,17,23,.94)}' +
+      |            'h1{margin:0 0 16px;font-size:20px;color:#ff7b72}' +
+      |            'pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}' +
+      |            'button{font:inherit;padding:4px 12px;cursor:pointer}' +
+      |            '@media print{div{display:none}}' +
+      |            '</style>' +
+      |            '<div role="alert"><h1>Site generation failed</h1><pre></pre>' +
+      |            '<p>This page shows the last successful version. It updates when the error is fixed.</p>' +
+      |            '<button type="button">Hide</button></div>';
+      |        root.querySelector("pre").textContent = event.data;
+      |        root.querySelector("button").addEventListener("click", swebserverHideError);
+      |        document.body.appendChild(el);
+      |    });
       |}
       |</script>
       |""".stripMargin

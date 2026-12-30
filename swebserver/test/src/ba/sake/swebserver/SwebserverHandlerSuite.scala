@@ -36,4 +36,17 @@ class SwebserverHandlerSuite extends munit.FunSuite {
     assert(result.endsWith("</body>"))
     assert(result.indexOf(SwebserverHandler.DevServerLabelId) > html.indexOf("</pre>"))
   }
+
+  test("default 404 page escapes the path") {
+    val html = SwebserverHandler.defaultNotFoundHtml("/<script>alert(1)</script>")
+    assert(!html.contains("<script>"), html)
+    assert(html.contains("/&lt;script&gt;"), html)
+  }
+
+  test("error event keeps all lines of the message") {
+    assertEquals(
+      LiveReload.errorEvent("first\n\r\nthird"),
+      "event: build-error\ndata: first\ndata: \ndata: third\n\n"
+    )
+  }
 }

@@ -1,12 +1,13 @@
 package ba.sake.flatmark.cli
 
+import java.time.Duration
 import scala.util.Try
+import scala.util.control.NonFatal
 import org.slf4j.LoggerFactory
 import ba.sake.flatmark.SiteInitializer
 import ba.sake.flatmark.check.SiteChecker
 import ba.sake.flatmark.generation.{FlatmarkGenerator, GenerationMode}
 import ba.sake.flatmark.ssr.{FlatmarkSsrServer, WebDriverHolder}
-import ba.sake.sharaf.*
 import ba.sake.sharaf.potateh.PotatehSharafServer
 import ba.sake.swebserver.Swebserver
 
@@ -14,6 +15,12 @@ object FlatmarkCli {
 
   /** `serve` logs its URL again after this many regenerations. */
   private val LogUrlEvery = 10
+
+  /** One save often comes as several change events, so `serve` waits for this long without changes. */
+  private val ChangesQuietPeriod = Duration.ofMillis(200)
+
+  /** ... but not longer than this, so files that change all the time can't block it. */
+  private val ChangesMaxWait = Duration.ofSeconds(2)
 }
 
 class FlatmarkCli(
@@ -81,40 +88,59 @@ class FlatmarkCli(
 
     // initial generation
     logger.info(s"Generating site in '${siteRootFolder}'")
-    generatePreview(ssrServerUrl)
+    generatePreview(flatmarkServer, ssrServerUrl).foreach(seconds => logger.info(s"Site generated in ${seconds} s"))
     logServingUrl()
     if openBrowser then BrowserOpener.open(BrowserOpener.serverUrl(host, port))
 
-    var regenerationCount = 0
-    os.watch.watch(
+    val changes = ChangeBatches(FlatmarkCli.ChangesQuietPeriod, FlatmarkCli.ChangesMaxWait)
+    val watcher = os.watch.watch(
       Seq(siteRootFolder),
       changed => {
-        val relevantFiles = changed.filterNot(p =>
-          p.startsWith(siteRootFolder / ".flatmark-cache") ||
-            p.startsWith(siteRootFolder / GenerationMode.Build.outputFolderName) ||
-            p.startsWith(siteRootFolder / GenerationMode.Preview.outputFolderName)
-        )
-        if relevantFiles.nonEmpty then {
-          logger.info(s"Detected changes, regenerating...")
-          generatePreview(ssrServerUrl)
-          regenerationCount += 1
-          // repeated now and then, because the regeneration logs push it out of sight
-          if regenerationCount % FlatmarkCli.LogUrlEvery == 0 then logServingUrl()
-        }
+        val relevantFiles = changed.filter(ChangeBatches.isRelevant(siteRootFolder, _))
+        if relevantFiles.nonEmpty then changes.add(relevantFiles)
       }
     )
     Runtime.getRuntime.addShutdownHook(new Thread(() => {
-      Try(flatmarkSsrServer.stop()) // just in case smh fails..
+      Try(watcher.close()) // just in case smh fails..
+      Try(flatmarkSsrServer.stop())
       Try(flatmarkServer.stop())
       ()
     }))
+
+    // runs until the process is stopped
+    var regenerationCount = 0
+    while true do {
+      val changedFiles = changes.next()
+      try
+        generatePreview(flatmarkServer, ssrServerUrl).foreach { seconds =>
+          logger.info(s"Regenerated in ${seconds} s (${ChangeBatches.describe(siteRootFolder, changedFiles)})")
+        }
+      catch { case NonFatal(e) => logger.error("Error during regeneration", e) }
+      regenerationCount += 1
+      // repeated now and then, because the regeneration logs push it out of sight
+      if regenerationCount % FlatmarkCli.LogUrlEvery == 0 then logServingUrl()
+    }
   }
 
-  private def generatePreview(ssrServerUrl: String): Unit = {
+  /** Generates the preview, and shows the error in open pages if it fails.
+    * @return
+    *   duration in seconds, or None if it failed
+    */
+  private def generatePreview(server: Swebserver, ssrServerUrl: String): Option[Double] = {
+    val startAtMillis = System.currentTimeMillis()
     val webDriverHolder = WebDriverHolder()
     val generator = previewGenerator(ssrServerUrl, webDriverHolder)
-    try generator.generate(siteRootFolder, useCache)
-    finally webDriverHolder.quit()
+    val result =
+      try generator.tryGenerate(siteRootFolder, useCache)
+      finally webDriverHolder.quit()
+    result match {
+      case Left(error) =>
+        server.showError(error)
+        None
+      case Right(_) =>
+        server.clearError()
+        Some((System.currentTimeMillis() - startAtMillis).toDouble / 1000)
+    }
   }
 
   private def logServingUrl(): Unit =
@@ -134,13 +160,7 @@ class FlatmarkCli(
     logger.debug("Flatmark server starting...")
     val generatedSiteFolder = siteRootFolder / GenerationMode.Preview.outputFolderName
     if !os.exists(generatedSiteFolder) then os.makeDir(generatedSiteFolder)
-    val notFoundHandler: SharafHandler = context =>
-      // TODO use 404.html from the preview folder if exists
-      Response
-        .withBody(s"404 Not Found: ${context.params.path.segments.mkString("/")}")
-        .withStatus(sttp.model.StatusCode.NotFound)
-        .settingHeader("content-type", "text/html")
-    val server = Swebserver(generatedSiteFolder, host, port, notFoundHandler)
+    val server = Swebserver(generatedSiteFolder, host, port)
     server.start()
     logger.info(s"Flatmark server started at http://${host}:${port}")
     server

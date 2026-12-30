@@ -11,7 +11,7 @@ object Main {
 
   @main
   def run(
-      @arg(positional = true)
+      @arg(positional = true, doc = "One of: init, build, serve, check, version. Default is build")
       command: String = "build",
       @arg(short = 'v', doc = "Print version and exit")
       version: Flag,
@@ -58,7 +58,15 @@ object Main {
     }
   }
 
-  def main(args: Array[String]): Unit = ParserForMethods(this).runOrExit(args.toIndexedSeq)
+  def main(args: Array[String]): Unit =
+    // mainargs handles --help only as the first argument, but `flatmark serve --help` should work too
+    if args.contains("--help") then println(helpText)
+    else ParserForMethods(this).runOrExit(args.toIndexedSeq, customNames = helpNames)
+
+  private[cli] def helpText: String = ParserForMethods(this).helpText(customNames = helpNames)
+
+  /** Shows the command as `flatmark` instead of the name of the main method. */
+  private def helpNames: Map[String, String] = Map("run" -> "flatmark")
 
   private def getVersion: String = {
     val clazz = classOf[Main.type]

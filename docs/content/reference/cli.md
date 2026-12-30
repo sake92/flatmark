@@ -35,6 +35,7 @@ flatmark init -i my-site
 
 | Option | Default | Description |
 |---|---:|---|
+| `--help` | off | Print the commands and options, and exit. Works after a command too. |
 | `-v`, `--version` | off | Print the version and exit. |
 | `-i`, `--input` | `.` | Site root folder. |
 | `-h`, `--host` | `localhost` | Host interface used by `serve`. |
@@ -50,6 +51,13 @@ By default, `serve` opens `http://{host}:{port}` in your default browser once th
 `--host` is `0.0.0.0`, the browser opens `localhost` instead. Flatmark skips this step when no display is available,
 for example when the `CI` environment variable is set or, on Linux, when neither `DISPLAY` nor `WAYLAND_DISPLAY` is set.
 If the browser cannot be opened, `serve` logs a message and keeps running.
+
+## Preview errors and missing pages
+
+When a change breaks the site, `serve` keeps serving the last successful version and shows the error over the open
+pages. The error disappears once a later change fixes it.
+
+Missing pages are answered with the site's `404.html` (e.g. generated from `content/404.md`), if there is one.
 
 ## Environment variables
 
