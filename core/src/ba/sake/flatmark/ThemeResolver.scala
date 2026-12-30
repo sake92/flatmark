@@ -24,7 +24,7 @@ object ThemeResolver {
         folder
       case "http" | "https" =>
         logger.debug(s"Using remote theme from URL: ${themeSource}")
-        val qp = sttp.model.Uri.unsafeParse(themeSource).params.toMultiMap.parseQueryStringMap[ThemeUrlQP]
+        val qp = sttp.model.Uri.unsafeParse(themeSource).params.toMultiMap.parseQueryString[ThemeUrlQP]()
         val themeHash =
           s"${parsedUri.getScheme}-${parsedUri.getHost}${parsedUri.getPath}-${HashUtils.generate(themeSource)}"
             .replace("/", "-")

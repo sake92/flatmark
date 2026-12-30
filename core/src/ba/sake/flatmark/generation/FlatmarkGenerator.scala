@@ -165,7 +165,7 @@ final class FlatmarkGenerator(
           val entries = (contentResults ++ indexResults).map { result =>
             SearchEntry(title = result.page.title, url = result.page.url, text = result.page.text)
           }
-          os.write.over(outputFolder / "search/entries.json", entries.toJson, createFolders = true)
+          os.write.over(outputFolder / "search/entries.json", entries.toJson(), createFolders = true)
         }
       }
     finally templateClassLoader.close()

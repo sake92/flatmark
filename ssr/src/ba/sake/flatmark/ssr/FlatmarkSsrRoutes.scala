@@ -1,6 +1,6 @@
 package ba.sake.flatmark.ssr
 
-import play.twirl.api.HtmlFormat
+import ba.sake.sharaf.html.HtmlFormat
 import ba.sake.sharaf.{*, given}
 import ba.sake.querson.*
 

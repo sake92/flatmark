@@ -9,7 +9,7 @@ local const versions = new {
   munit = "1.3.6"
   osLib = "0.11.10"
   selenium = "4.54.0"
-  sharaf = "0.24.0"
+  sharaf = "0.26.0"
   slf4j = "2.0.20"
   dederPlugins = "0.9.0"
 }
@@ -24,6 +24,8 @@ local const packager = new Packager.PackagerPlugin {
     modules {
       ["cli"] {
         name = "flatmark"
+        // os-lib-watch loads a native library with JNA, and Java 24+ warns about it without this
+        jvmOptions = new Listing { "--enable-native-access=ALL-UNNAMED" }
         version = flatmarkVersion
         jpackageTypes = new Mapping {
           ["linux"] = "deb"
