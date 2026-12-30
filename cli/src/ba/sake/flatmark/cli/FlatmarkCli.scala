@@ -10,6 +10,12 @@ import ba.sake.sharaf.*
 import ba.sake.sharaf.potateh.PotatehSharafServer
 import ba.sake.swebserver.Swebserver
 
+object FlatmarkCli {
+
+  /** `serve` logs its URL again after this many regenerations. */
+  private val LogUrlEvery = 10
+}
+
 class FlatmarkCli(
     siteRootFolder: os.Path,
     host: String,
@@ -48,6 +54,7 @@ class FlatmarkCli(
 
   private def generate(): Boolean = {
     logger.info("Flatmark build started")
+    logger.info(s"Generating site in '${siteRootFolder}'")
     val startAtMillis = System.currentTimeMillis()
     val webDriverHolder = WebDriverHolder()
     val flatmarkSsrServer = startFlatmarkSsrServer()
@@ -73,14 +80,12 @@ class FlatmarkCli(
     val ssrServerUrl = s"http://localhost:${flatmarkSsrServer.port}"
 
     // initial generation
-    locally {
-      val webDriverHolder = WebDriverHolder()
-      val generator = previewGenerator(ssrServerUrl, webDriverHolder)
-      try generator.generate(siteRootFolder, useCache)
-      finally webDriverHolder.quit()
-    }
+    logger.info(s"Generating site in '${siteRootFolder}'")
+    generatePreview(ssrServerUrl)
+    logServingUrl()
     if openBrowser then BrowserOpener.open(BrowserOpener.serverUrl(host, port))
 
+    var regenerationCount = 0
     os.watch.watch(
       Seq(siteRootFolder),
       changed => {
@@ -91,10 +96,10 @@ class FlatmarkCli(
         )
         if relevantFiles.nonEmpty then {
           logger.info(s"Detected changes, regenerating...")
-          val webDriverHolder = WebDriverHolder()
-          val generator = previewGenerator(ssrServerUrl, webDriverHolder)
-          try generator.generate(siteRootFolder, useCache)
-          finally webDriverHolder.quit()
+          generatePreview(ssrServerUrl)
+          regenerationCount += 1
+          // repeated now and then, because the regeneration logs push it out of sight
+          if regenerationCount % FlatmarkCli.LogUrlEvery == 0 then logServingUrl()
         }
       }
     )
@@ -104,6 +109,16 @@ class FlatmarkCli(
       ()
     }))
   }
+
+  private def generatePreview(ssrServerUrl: String): Unit = {
+    val webDriverHolder = WebDriverHolder()
+    val generator = previewGenerator(ssrServerUrl, webDriverHolder)
+    try generator.generate(siteRootFolder, useCache)
+    finally webDriverHolder.quit()
+  }
+
+  private def logServingUrl(): Unit =
+    logger.info(s"Serving at ${BrowserOpener.serverUrl(host, port)}")
 
   /** The preview is served by the local server, so its links point there, not to the configured `base_url`. */
   private def previewGenerator(ssrServerUrl: String, webDriverHolder: WebDriverHolder): FlatmarkGenerator =

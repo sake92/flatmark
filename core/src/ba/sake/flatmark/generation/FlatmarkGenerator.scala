@@ -47,7 +47,6 @@ final class FlatmarkGenerator(
     }
 
   private[flatmark] def generateOrThrow(siteRootFolder: os.Path, useCache: Boolean): Unit = {
-    logger.info(s"Generating site in '${siteRootFolder}'")
     if !os.exists(siteRootFolder) then throw FlatmarkException(s"Site root folder does not exist: ${siteRootFolder}")
     if !os.isDir(siteRootFolder) then throw FlatmarkException(s"Site root is not a folder: ${siteRootFolder}")
 
